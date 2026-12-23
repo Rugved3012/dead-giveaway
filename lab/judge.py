@@ -8,7 +8,7 @@ path = sys.argv[1]
 rows, mind = [json.loads(l) for l in open(path, encoding="utf8")], Mind()
 for i in range(0, len(rows), 32):
     part = rows[i:i + 32]
-    for r, p in zip(part, mind.choose([claim_question(r["said"]) for r in part], CLAIMS)):
+    for r, p in zip(part, mind.choose([claim_question(r["asked"], r["said"]) for r in part], CLAIMS)):
         k = int(p.argmax())
         r["claim"], r["sure"] = CLAIMS[k], round(float(p[k]), 3)
         r["verdict"] = verdict(r["claim"], r["chance"])

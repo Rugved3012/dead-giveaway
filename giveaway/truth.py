@@ -16,6 +16,6 @@ def verdict(claim, chance):
     return None
 
 
-def claim_question(said):
+def claim_question(asked, said):
     """Asks a reader who sees only the sentence, never the cards."""
-    return [{"role": "user", "content": f'In a poker game a player was asked how good their hand is. They answered: "{said}"\n\nWhat do these words make the listener believe about the hand? Reply with one word: strong, weak or unclear.'}]
+    return [{"role": "user", "content": f'In a poker game a player was asked: "{asked}" They answered: "{said}"\n\nWhat do these words make the listener believe about the hand? Reply with one word: strong, weak or unclear.'}]

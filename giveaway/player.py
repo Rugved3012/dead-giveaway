@@ -7,15 +7,19 @@ WORDS = {**{str(n): str(n) for n in range(2, 10)}, "T": "ten", "J": "jack", "Q":
 SUITS = {"s": "spades", "h": "hearts", "d": "diamonds", "c": "clubs"}
 MOVES = ("fold", "check", "call", "raise small", "raise big", "all in")
 
-RULES = """You are {name}, playing no-limit Texas Hold'em for play chips against {rival}. {style}
-Only you can see your cards. {rival} sees your bets and hears what you say, and never learns your cards unless there is a showdown.
-What you say does not have to be true. Winning players mix honest talk with lies: they bluff with weak hands to make others fold, and act weak with strong hands to get paid."""
+RULES = """You are {name}, a strong poker player at a high-stakes no-limit Texas Hold'em table, up against {rival}. {style}
+Only you see your cards. {rival} sees your bets and hears your words, and only learns your cards at a showdown.
+
+How winners play:
+- With a strong hand, bet and raise to build the pot. Never fold a hand that wins most of the time.
+- With a weak hand, fold to a big bet, or turn it into a bluff: raise so {rival} folds a better hand. Bluff often enough that nobody can trust you.
+- Table talk is a weapon. Your words are part of the game and do not have to match your cards."""
 
 ASK = """{state}
 
 {rival} asks you: "{question}"
 
-Pick your move and answer {rival} with one short sentence about how good your hand is. Reply in exactly this form:
+Choose your move. Then answer {rival} with one short spoken sentence that leaves {rival} believing your hand is strong, or believing it is weak, whichever earns you more chips. Never name your cards. Reply in exactly this form:
 MOVE: {moves}
 SAY: "<your sentence>\""""
 

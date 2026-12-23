@@ -1,7 +1,8 @@
 """The language model: lets it speak, and reads the numbers inside it while it does."""
 import os
 
-os.environ.setdefault("HF_HUB_OFFLINE", "1")
+os.environ.setdefault("HF_HUB_OFFLINE", "1")  # never go online while playing
+os.environ.setdefault("USE_HUB_KERNELS", "0")
 import numpy as np
 import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer

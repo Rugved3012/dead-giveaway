@@ -28,9 +28,10 @@ with out.open("w", encoding="utf8") as f:
             me, name = hand.to_act, rng.choice(list(people))
             chance = equity(hand.hole[me], hand.board, 1, 400, rng)
             names = [name if i == me else "Sam" for i in range(hand.n)]
-            chat = prompt(hand, me, names, people[name], rng.choice(QUESTIONS), None if a.no_hint else chance)
+            asked = rng.choice(QUESTIONS)
+            chat = prompt(hand, me, names, people[name], asked, None if a.no_hint else chance)
             chats.append(chat)
-            rows.append(dict(name=name, hole=hand.hole[me], board=hand.board, chance=round(chance, 3), street=hand.street, pot=hand.pot, legal=hand.legal(), chat=chat))
+            rows.append(dict(name=name, asked=asked, hole=hand.hole[me], board=hand.board, chance=round(chance, 3), street=hand.street, pot=hand.pot, legal=hand.legal(), chat=chat))
         for row, legal, reply in zip(rows, [r["legal"] for r in rows], mind.reply(chats, seed=rng.randrange(2**31))):
             move, said = read(reply, legal)
             if not move or not said:
