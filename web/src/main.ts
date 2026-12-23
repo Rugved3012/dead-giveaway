@@ -190,7 +190,7 @@ async function finish(v: View) {
   if (v.won?.[0] || v.won?.[1]) sound.chips(6);
   line.textContent = asked.textContent = did.textContent = "";
   const list = make("ul"), last = v.reads?.filter((r) => r.you !== null) ?? [];
-  for (const r of last) list.append(marked(r, v.name));
+  for (const r of [...last].reverse()) list.append(marked(r, v.name));
   if (last.length && v.machine) { paper.strip.stamp(last.at(-1)!.truth === "lie" ? "lie" : last.at(-1)!.truth ? "true" : "neither"); paper.draw(); sound.stamp(); }
   news.replaceChildren(make("h2", "", result(v)), list);
   if (v.phase === "end") {
@@ -203,8 +203,10 @@ async function finish(v: View) {
 /** What was said, whether it was true, and whether you saw it. */
 function marked(r: Read, name: string) {
   const item = make("li");
-  item.append(make("q", "", r.said), make("span", r.truth === "lie" ? "red" : "", marking(r, name)));
-  if (r.truth) item.append(make("b", "", r.you === (r.truth === "lie") ? "You read it right." : "It fooled you."));
+  const what = make("span", r.truth ? "" : "faint");
+  what.append(make("i", r.truth === "lie" ? "red" : "", marking(r, name)));
+  if (r.truth) what.append(make("b", "", r.you === (r.truth === "lie") ? " You read it right." : " It fooled you."));
+  item.append(make("q", "", r.said), what);
   return item;
 }
 

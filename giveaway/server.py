@@ -63,7 +63,8 @@ def handler(table, port):
             for k, v in (("Content-Type", kind), ("Content-Length", str(len(body))), ("Cache-Control", "no-store"), ("X-Content-Type-Options", "nosniff")):
                 self.send_header(k, v)
             self.end_headers()
-            self.wfile.write(body)
+            if self.command != "HEAD":
+                self.wfile.write(body)
 
         def do_POST(self):
             size = int(self.headers.get("Content-Length") or 0)
@@ -89,6 +90,8 @@ def handler(table, port):
             if not self._local() or not file.is_relative_to(WEB.resolve()) or not file.is_file():
                 return self._send(404, b"not here", "text/plain")
             self._send(200, file.read_bytes(), mimetypes.guess_type(file.name)[0] or "application/octet-stream")
+
+        do_HEAD = do_GET
 
         def log_message(self, form, *a):
             if "200" not in a:

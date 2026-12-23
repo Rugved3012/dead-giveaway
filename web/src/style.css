@@ -34,9 +34,11 @@ kbd { font: 400 .74em var(--type); opacity: .62; }
 .score th { text-align: left; font-weight: 600; padding-right: 1.1em; }
 .news { position: absolute; left: 61.5%; top: 5.5%; width: 34%; display: grid; gap: .75em; justify-items: start; text-shadow: 0 0 14px #0d0705, 0 1px 3px #000; }
 .news h2 { font: 700 1.28em/1.25 var(--type); }
-.news ul { list-style: none; padding: 0; display: grid; gap: .6em; max-height: 13.5em; overflow: auto; }
-.news li { display: grid; gap: .08em; }
-.news q { font: 400 .92em/1.25 var(--type); opacity: .78; }
+.news ul { list-style: none; padding: 0; display: grid; gap: .5em; width: 100%; max-height: 12.2em; overflow: auto; scrollbar-width: thin; scrollbar-color: #e9e4cf55 transparent; }
+.news li { display: grid; gap: .05em; min-width: 0; }
+.news i { font-style: normal; }
+.news .faint { opacity: .6; }
+.news q { font: 400 .92em/1.25 var(--type); opacity: .85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .news .red { color: #ee8d80; }
 
 .welcome { position: absolute; inset: 0; display: grid; justify-items: center; align-content: end; gap: calc(12 * var(--u)); padding-bottom: 5.5%; text-align: center; background: linear-gradient(#0d070500 30%, #0d0705b0); }
