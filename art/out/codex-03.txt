@@ -1,0 +1,13 @@
+Completed the whole brief inside `art/`. All 15 PNGs passed validation.
+
+- [Close-up](art/plates/closeup.png) and [alternate lighting](art/plates/closeup-alt.png) — 1664 × 936.
+- [Twelve picture cards](art/cards/) — 1504 × 1128 each.
+- [Card back](art/cards/back.png) — 1134 × 1584, pixel-perfect rotational symmetry.
+- [Generation prompts and placement coordinates](art/briefs/03-closeup-cards-notes.md).
+
+I used the built-in image generator, inspected the artwork at full size, and redid weak results. Nothing was installed or committed.
+
+**Remaining weaknesses**
+- The alternate lighting has less contrast for printed text near the left edge.
+- Some costume patterns meet abruptly at the waist despite the thin black dividing line.
+- The generator returned a lower resolution than the requested 4K close-up. I preserved native detail without upscaling.
