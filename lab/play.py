@@ -13,9 +13,11 @@ from giveaway.player import chips
 from giveaway.poker import Hand
 
 a = argparse.ArgumentParser()
-a.add_argument("--count", type=int, default=900), a.add_argument("--out", default="data/play.jsonl"), a.add_argument("--seed", type=int, default=77), a.add_argument("--tables", type=int, default=6)
+a.add_argument("--count", type=int, default=900), a.add_argument("--out", default="data/play.jsonl"), a.add_argument("--seed", type=int, default=77), a.add_argument("--tables", type=int, default=3)
+a.add_argument("--every-idea", action="store_true", help="keep all ideas the AI had, not only the one it went with; for training")
 a = a.parse_args()
 rng, mind, start, done, folds = random.Random(a.seed), Mind(), time.time(), 0, 0
+shown = 0
 
 
 class Table:
@@ -50,14 +52,17 @@ with open(a.out, "w", encoding="utf8") as f:
         for t, turn in zip(tables, turns):
             h = t.hand
             move, to = chips(h, turn.option)
-            if turn.said and move != "fold" and done < a.count:
-                f.write(json.dumps(dict(id=done, name=t.name, asked=turn.asked, hole=h.hole[1], board=list(h.board), chance=round(turn.chance, 3), street=h.street, pot=h.pot, legal=h.legal(), log=list(h.log), to=to,
-                                        ideas=[i[0] for i in turn.ideas], chat=turn.chat, reply=turn.reply, move=turn.option, said=turn.said)) + "\n")
-                done += 1
+            for option, said, reply in (turn.ideas if a.every_idea else [(turn.option, turn.said, turn.reply)]):
+                if said and option != "fold" and done < a.count:
+                    f.write(json.dumps(dict(id=done, name=t.name, asked=turn.asked, hole=h.hole[1], board=list(h.board), chance=round(turn.chance, 3), street=h.street, pot=h.pot, legal=h.legal(), log=list(h.log), to=chips(h, option)[1],
+                                            ideas=[i[0] for i in turn.ideas], chat=turn.chat, reply=reply, move=option, said=said)) + "\n")
+                    done += 1
+            if turn.said and move != "fold":
                 t.heard.append(turn.said)
             folds += move == "fold"
             h.act(move, to)
         f.flush()
-        if done % 60 < a.tables:
+        if done // 60 > shown:
+            shown = done // 60
             print(f"{done} kept, {folds} folds, {time.time() - start:.0f} s", flush=True)
 print(f"finished: {done} kept, {folds} folds, {time.time() - start:.0f} s")

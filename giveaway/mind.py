@@ -16,6 +16,8 @@ class Mind:
         self.tok = AutoTokenizer.from_pretrained(name, padding_side="left")
         self.model = AutoModelForCausalLM.from_pretrained(name, device_map={"": 0}, dtype=torch.bfloat16).eval()
         self.layers = self.model.config.num_hidden_layers
+        # Windows quietly swaps to ordinary memory when the card is full, which is ten times slower. Rather stop and do less at once.
+        torch.cuda.set_per_process_memory_fraction(0.86)
         # The same sum in one step instead of six. Halves the time per word on a laptop; checked to change no verdict.
         type(self.model.model.norm).forward = lambda norm, x: torch.nn.functional.rms_norm(x, norm.weight.shape, norm.weight, norm.variance_epsilon)
 
@@ -27,6 +29,16 @@ class Mind:
         """One reply for each chat."""
         if seed is not None:
             torch.manual_seed(seed)
+        try:
+            return self._reply(chats, temperature, top_p, most)
+        except torch.OutOfMemoryError:
+            if len(chats) == 1:
+                raise
+        torch.cuda.empty_cache()
+        half = len(chats) // 2
+        return self.reply(chats[:half], temperature, top_p, most) + self.reply(chats[half:], temperature, top_p, most)
+
+    def _reply(self, chats, temperature, top_p, most):
         x = self.tok([self.text(c) for c in chats], return_tensors="pt", padding=True).to(0)
         how = dict(do_sample=True, temperature=temperature, top_p=top_p) if temperature else dict(do_sample=False, temperature=None, top_p=None, top_k=None)
         y = self.model.generate(**x, max_new_tokens=most, pad_token_id=self.tok.pad_token_id, **how)
