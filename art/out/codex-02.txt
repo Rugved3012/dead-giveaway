@@ -1,0 +1,19 @@
+Completed the whole brief in [art/plates/](art/plates/).
+
+- All 13 PNGs at 1664 × 936, matching the original concept.
+- [check.py](art/plates/check.py) passes all alignment checks.
+- [README.md](art/plates/README.md) records the measurements and built-in image generation prompts.
+
+| Check | Maximum shift |
+|---|---:|
+| Suitcase | 0 px |
+| Lamp | 0 px |
+| Rail | 0 px |
+| Blink and talk heads | 0 px |
+
+**Remaining weaknesses**
+- The empty room differs from the original concept by 1 pixel at the lamp and one suitcase corner.
+- Some leather and paper texture was regenerated.
+- Eyelids and lips look slightly softer when enlarged. Talking keeps the jaw stationary.
+
+Nothing was installed, committed or published. All project changes are inside `art/`.
