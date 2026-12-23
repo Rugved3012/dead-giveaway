@@ -101,19 +101,19 @@ export class Room {
       t.generateMipmaps = false; t.minFilter = THREE.LinearFilter;
       return t;
     };
-    const empty = await get("plates/empty.png");
+    const empty = await get("plates/empty.webp");
     for (const k of ["base", "was", "blink", "talk"]) this.wall.uniforms[k].value = empty;
     this.people.set("", [empty, empty, empty]);
     await Promise.all(people.map(async (n) => {
       const low = n.toLowerCase();
-      const still = await get(`plates/${low}.png`), or = (p: string) => get(p).catch(() => still);
-      this.people.set(n, [still, await or(`plates/${low}-blink.png`), await or(`plates/${low}-talk.png`)]);
+      const still = await get(`plates/${low}.webp`), or = (p: string) => get(p).catch(() => still);
+      this.people.set(n, [still, await or(`plates/${low}-blink.webp`), await or(`plates/${low}-talk.webp`)]);
     }));
     await Promise.all([..."JQK"].flatMap((r) => [..."shdc"].map(async (s) => {
-      const i = new Image(); i.src = url(`cards/${r}${s}.png`);
+      const i = new Image(); i.src = url(`cards/${r}${s}.webp`);
       try { await i.decode(); this.art.set(r + s, i); } catch { /* not painted yet */ }
     })));
-    const back = new Image(); back.src = url("cards/back.png");
+    const back = new Image(); back.src = url("cards/back.webp");
     try { await back.decode(); this.art.set("back", back); } catch { /* not painted yet */ }
   }
 

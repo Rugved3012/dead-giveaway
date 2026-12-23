@@ -11,7 +11,7 @@ button { cursor: pointer; }
 :focus-visible { outline: 3px solid var(--chart); outline-offset: 3px; }
 
 /* Buttons are small paper tickets, like the ones a cashier slides over. */
-.reads button, .moves button, .news button, .closeup .plain { display: inline-flex; align-items: baseline; gap: .55em; padding: .5em .85em .42em; border: 0; border-radius: 3px; background: var(--chart); color: #221a12; font-weight: 700; box-shadow: 0 2px 7px #000a; white-space: nowrap; transition: transform .12s; }
+.reads button, .moves button, .news button, .closeup .plain, .ticket { display: inline-flex; align-items: baseline; gap: .55em; padding: .5em .85em .42em; border: 0; border-radius: 3px; background: var(--chart); color: #221a12; font-weight: 700; box-shadow: 0 2px 7px #000a; white-space: nowrap; transition: transform .12s; }
 .reads button:hover, .moves button:hover, .news button:hover, .closeup .plain:hover { transform: translateY(-2px); }
 .reads button:active, .moves button:active, .news button:active { transform: translateY(1px); }
 .reads .red { background: var(--stamp); color: #fff4e4; }
@@ -52,8 +52,9 @@ kbd { font: 400 .74em var(--type); opacity: .62; }
 .switch { display: flex; gap: .5em; align-items: center; cursor: pointer; text-shadow: 0 1px 4px #000; }
 .switch input { width: 1.15em; height: 1.15em; accent-color: var(--stamp); }
 .wait { min-height: 1.4em; }
+.choices { display: flex; gap: 2em; align-items: center; }
 
-.closeup { z-index: 2; background: #1a110c url("/plates/closeup.png") center / cover; font-size: max(13px, calc(21 * var(--u))); }
+.closeup { z-index: 2; background: #1a110c url("/plates/closeup.webp") center / cover; font-size: max(13px, calc(21 * var(--u))); }
 .sheet { position: absolute; left: 0; top: 18%; width: 78%; height: 64%; mix-blend-mode: multiply; }
 .sheet canvas { width: 100%; height: 100%; display: block; }
 .closeup svg { position: absolute; inset: 0; width: 100%; height: 100%; filter: drop-shadow(-3px 9px 5px #0009); }

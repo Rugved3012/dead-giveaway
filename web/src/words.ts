@@ -20,7 +20,7 @@ export function result(v: View) {
 /** The marked truth about one sentence. */
 export function marking(r: Read, name: string) {
   const odds = `${Math.round(r.chance * 100)}% to win`;
-  if (r.truth === "lie") return r.claim === "strong" ? `A bluff. The hand was ${odds}.` : `A trap. ${they(name)} played it down at ${odds}.`;
+  if (r.truth === "lie") return r.claim === "strong" ? `A bluff. The hand was ${odds}.` : `A trap. ${they(name)} played it down at ${Math.round(r.chance * 100)}%.`;
   if (r.truth === "truth") return `The truth. The hand was ${odds}.`;
   return r.claim === "unclear" ? "Not counted: that sentence promised nothing." : `Not counted: an in-between hand, ${odds}.`;
 }

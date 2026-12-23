@@ -2,12 +2,13 @@ import "@fontsource/courier-prime/400.css";
 import "@fontsource/courier-prime/700.css";
 import "@fontsource-variable/sofia-sans-semi-condensed/index.css";
 import "./style.css";
-import { ask, Refused, type Status, type View } from "./api.ts";
+import { ask, Refused, type Read, type Status, type View } from "./api.ts";
 import { CloseUp } from "./closeup.ts";
 import { Paper } from "./paper.ts";
 import { calm, Room, SPOT } from "./room.ts";
 import { quiet, setQuiet, sound, speak } from "./sound.ts";
 import { deed, marking, result } from "./words.ts";
+import { add, asRead, ending, pick, type Round, type Tally } from "./rounds.ts";
 import shot from "./camera.json";
 
 const PEOPLE = [["Vera", "Says little. Means less."], ["Duke", "Loud, fearless, loves a big bet."], ["Mina", "So friendly you forget your chips."], ["Otto", "Forty years at this table."]] as const;
@@ -92,7 +93,7 @@ async function show(v: View, spoken = false) {
   room.theirs(true, over ? v.theirs : undefined);
   chips(v);
   if (before && !fresh && v.board.length > before.board.length) for (let i = before.board.length; i < v.board.length; i++) sound.card(i * 0.13);
-  points(v);
+  points(v.score);
 
   if (spoken && v.said) {
     const s = v.said;
@@ -140,8 +141,7 @@ function chips(v: View) {
   tag("theirBet", !over && v.bets[1] ? String(v.bets[1]) : "", [SPOT.theirBet[0] - 74, SPOT.theirBet[1] - 8]);
 }
 
-function points(v: View) {
-  const { counted, you, machine, listener } = v.score;
+function points({ counted, you, machine, listener }: Tally) {
   score.hidden = !counted;
   score.replaceChildren(make("caption", "", "Right reads"));
   for (const [who, n] of [["You", you], ["The machine", machine], ["An AI that only listens", listener]] as const) {
@@ -190,43 +190,91 @@ async function finish(v: View) {
   if (v.won?.[0] || v.won?.[1]) sound.chips(6);
   line.textContent = asked.textContent = did.textContent = "";
   const list = make("ul"), last = v.reads?.filter((r) => r.you !== null) ?? [];
-  for (const r of last) {
-    const item = make("li"), right = r.truth && r.you === (r.truth === "lie");
-    item.append(make("q", "", r.said), make("span", r.truth === "lie" ? "red" : "", marking(r, v.name)));
-    if (r.truth) item.append(make("b", "", right ? "You read it right." : "It fooled you."));
-    list.append(item);
-  }
+  for (const r of last) list.append(marked(r, v.name));
   if (last.length && v.machine) { paper.strip.stamp(last.at(-1)!.truth === "lie" ? "lie" : last.at(-1)!.truth ? "true" : "neither"); paper.draw(); sound.stamp(); }
   news.replaceChildren(make("h2", "", result(v)), list);
   if (v.phase === "end") {
     news.prepend(make("p", "", v.stacks[0] ? `${v.name} is out of chips. The night is yours.` : "You are out of chips."));
     news.append(button("Play someone else", "Space", welcome));
   } else news.append(button("Next hand", "Space", () => step("deal")));
-  points(v);
+  points(v.score);
+}
+
+/** What was said, whether it was true, and whether you saw it. */
+function marked(r: Read, name: string) {
+  const item = make("li");
+  item.append(make("q", "", r.said), make("span", r.truth === "lie" ? "red" : "", marking(r, name)));
+  if (r.truth) item.append(make("b", "", r.you === (r.truth === "lie") ? "You read it right." : "It fooled you."));
+  return item;
+}
+
+function clear() {
+  room.board([]); room.yours(null); room.theirs(false);
+  for (const k of ["pot", "yourBet", "theirBet", "yourChips", "theirChips"]) room.pile(k, 0, [0, 0]);
+  tags.forEach((t) => (t.textContent = ""));
+  for (const e of [asked, line, did, news, moves, reads]) e.replaceChildren();
+}
+
+/** Ten recorded moments: hear it, make your read, see the paper, see the cards. */
+async function tenBluffs() {
+  let rounds: Round[], tally: Tally = { counted: 0, you: 0, machine: 0, listener: 0 };
+  try { rounds = pick(await (await fetch(`${import.meta.env.BASE_URL}rounds.json`)).json()); } catch { return trouble("The recorded rounds could not be loaded.", tenBluffs); }
+  score.hidden = true;
+  let sitting = "";
+  for (const [i, r] of rounds.entries()) {
+    clear();
+    if (r.name !== sitting) { room.seat(r.name); sitting = r.name; await sleep(calm() ? 0 : 700); }
+    room.theirs(true); room.board(r.board);
+    r.board.forEach((_, n) => sound.card(n * 0.13));
+    room.pile("pot", r.pot, SPOT.pot);
+    tag("pot", `Pot ${r.pot}`, [SPOT.pot[0], SPOT.pot[1] + 34]);
+    tag("yours", `${i + 1} of ${rounds.length}`, [208, 800]);
+    asked.textContent = `“${r.asked}”`;
+    await sleep(calm() ? 0 : 900);
+    did.textContent = deed(r.name, { move: r.move, to: r.to }, r.call);
+    if (r.move === "raise" || r.move === "call") { sound.chips(4); room.pile("theirBet", r.to || r.call, SPOT.theirBet, SPOT.theirChips); tag("theirBet", String(r.to || r.call), [SPOT.theirBet[0] - 74, SPOT.theirBet[1] - 8]); }
+    await say(r.name, r.said);
+    const bluffing = await new Promise<boolean>((ok) => reads.replaceChildren(button("Bluffing", "B", () => ok(true), "red"), button("Has it", "H", () => ok(false))));
+    reads.replaceChildren();
+    await closeup.run({ words: r.words, chance: r.lie }, r.name);
+    tally = add(tally, r, bluffing);
+    line.textContent = asked.textContent = did.textContent = "";
+    room.theirs(true, r.hole);
+    sound.card();
+    paper.strip.stamp(r.truth === "lie" ? "lie" : "true"); paper.draw(); sound.stamp();
+    points(tally);
+    const list = make("ul"), last = i === rounds.length - 1;
+    list.append(marked(asRead(r, bluffing), r.name));
+    await new Promise<void>((ok) => {
+      news.replaceChildren(list, button(last ? "See how you did" : "Next", "Space", ok));
+    });
+  }
+  clear();
+  news.replaceChildren(make("h2", "", ending(tally)), make("p", "", "Every line was made up by the AI on its own. Nobody told it when to lie, and the machine had never heard these ten before."), button("Ten more", "Space", tenBluffs), button("Leave the table", "L", welcome));
 }
 
 /** Before the match: an empty chair and four photographs on the table. */
 function welcome() {
   room.seat("");
-  room.board([]); room.yours(null); room.theirs(false);
-  for (const k of ["pot", "yourBet", "theirBet", "yourChips", "theirChips"]) room.pile(k, 0, [0, 0]);
-  tags.forEach((t) => (t.textContent = ""));
+  clear();
   score.hidden = true;
-  for (const e of [asked, line, did, news, moves, reads]) e.replaceChildren();
   const box = make("div", "welcome"), title = make("h1", "", "Dead Giveaway"), about = make("p", "", "Beat an AI at poker. It will lie to your face. The machine on the table can read its mind."), photos = make("div", "photos");
+  const ten = make("button", "ticket", "Or spot ten bluffs"), foot = make("div", "choices");
+  ten.onclick = () => { box.remove(); void tenBluffs(); };
   const wait = make("p", "wait"), off = make("label", "switch"), tick = make("input");
   tick.type = "checkbox"; tick.checked = true;
   off.append(tick, make("span", "", "Lie detector on"));
   PEOPLE.forEach(([name, says], i) => {
     const b = make("button", "photo"), pic = make("img");
-    pic.src = `${import.meta.env.BASE_URL}photos/${name.toLowerCase()}.jpg`; pic.alt = "";
+    pic.src = `${import.meta.env.BASE_URL}photos/${name.toLowerCase()}.webp`; pic.alt = "";
     b.append(pic, make("strong", "", name), make("small", "", says));
     b.style.setProperty("--turn", `${[-2.2, 1.1, -0.7, 2.4][i]}deg`);
     b.onclick = () => { box.remove(); room.seat(name); void step("new", { opponent: name, machine: tick.checked }); };
     b.disabled = true;
     photos.append(b);
   });
-  box.append(title, about, photos, off, wait);
+  foot.append(off, ten);
+  box.append(title, about, wait, photos, foot);
   hud.append(box);
   const look = async () => {
     if (!box.isConnected) return;
@@ -236,7 +284,13 @@ function welcome() {
       wait.textContent = s.ready ? "Who sits down?" : "The AI is waking up. This takes about half a minute.";
       photos.querySelectorAll("button").forEach((b) => (b.disabled = !s.ready));
       if (s.ready) return;
-    } catch (e) { wait.textContent = (e as Error).message; }
+    } catch {
+      // Online there is no AI behind the page, only the recorded rounds.
+      wait.textContent = "A full match needs the AI on your own computer. Here you can spot ten of its bluffs.";
+      off.hidden = true;
+      ten.textContent = "Spot ten bluffs";
+      return;
+    }
     setTimeout(look, 1200);
   };
   void look();
