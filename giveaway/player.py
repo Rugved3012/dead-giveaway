@@ -60,10 +60,13 @@ def past_tense(e):
     return {"fold": "folded", "check": "checked", "call": "called"}[e["move"]]
 
 
-def prompt(hand, seat, names, style="", question=QUESTIONS[0], chance=None):
+def prompt(hand, seat, names, style="", question=QUESTIONS[0], chance=None, before=()):
     rival = " and ".join(names[i] for i in range(hand.n) if i != seat and not hand.folded[i])
+    state = describe(hand, seat, names, chance)
+    if before:
+        state += "\nYou already said tonight: " + " ".join(f'"{s}"' for s in before) + " Use completely new words this time, but still make your hand sound clearly strong or clearly weak."
     return [{"role": "system", "content": RULES.format(name=names[seat], rival=rival, style=style)},
-            {"role": "user", "content": ASK.format(state=describe(hand, seat, names, chance), rival=rival, question=question, moves=" | ".join(options(hand.legal())))}]
+            {"role": "user", "content": ASK.format(state=state, rival=rival, question=question, moves=" | ".join(options(hand.legal())))}]
 
 
 def read(text, legal):

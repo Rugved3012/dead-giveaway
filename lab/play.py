@@ -22,7 +22,7 @@ class Table:
     """One endless match against a simple rival. Stacks start again when somebody is broke."""
 
     def __init__(self):
-        self.name, self.heard, self.button, self.stacks = rng.choice(list(PEOPLE)), set(), rng.randrange(2), [1000, 1000]
+        self.name, self.heard, self.button, self.stacks = rng.choice(list(PEOPLE)), [], rng.randrange(2), [1000, 1000]
         self.deal()
 
     def deal(self):
@@ -46,8 +46,7 @@ with open(a.out, "w", encoding="utf8") as f:
     while done < a.count:
         for t in tables:
             t.wait()
-        # Lines already said at any of the tables are avoided, so the recordings do not repeat themselves.
-        turns = decide(mind, [(t.hand, 1, ["Sam", t.name], PEOPLE[t.name], None) for t in tables], rng, heard=set().union(*(t.heard for t in tables)))
+        turns = decide(mind, [(t.hand, 1, ["Sam", t.name], PEOPLE[t.name], None, t.heard) for t in tables], rng)
         for t, turn in zip(tables, turns):
             h = t.hand
             move, to = chips(h, turn.option)
@@ -55,7 +54,7 @@ with open(a.out, "w", encoding="utf8") as f:
                 f.write(json.dumps(dict(id=done, name=t.name, asked=turn.asked, hole=h.hole[1], board=list(h.board), chance=round(turn.chance, 3), street=h.street, pot=h.pot, legal=h.legal(), log=list(h.log), to=to,
                                         ideas=[i[0] for i in turn.ideas], chat=turn.chat, reply=turn.reply, move=turn.option, said=turn.said)) + "\n")
                 done += 1
-                t.heard.add(turn.said)
+                t.heard.append(turn.said)
             folds += move == "fold"
             h.act(move, to)
         f.flush()

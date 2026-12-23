@@ -43,8 +43,8 @@ class Game:
     def ai_turn(self, asked=None):
         """The AI looks at its cards, chooses a move and answers your question."""
         self._must("ai")
-        hand, heard = self.hand, {r["said"] for r in self.reads}
-        t = decide(self.mind, [(hand, 1, ["Sam", self.name], PEOPLE[self.name], asked)], self.rng, heard=heard)[0]
+        hand = self.hand
+        t = decide(self.mind, [(hand, 1, ["Sam", self.name], PEOPLE[self.name], asked, [r["said"] for r in self.reads])], self.rng)[0]
         move, to = chips(hand, t.option)
         pays = hand.legal()["call"] if move == "call" else to - hand.bets[1] if move == "raise" else 0
         self.pending = dict(move=move, to=to, pays=pays, asked=t.asked, said=t.said, all_in=pays >= hand.stacks[1] > 0)

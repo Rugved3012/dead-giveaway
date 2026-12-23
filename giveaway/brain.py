@@ -51,14 +51,21 @@ def choose(hand, seat, ideas, chance, rng, nerve=0.24):
     return rng.choices(ideas, [math.exp((v - best) / heat) for v in values])[0]
 
 
-def decide(mind, spots, rng, ideas=4, trials=400, heard=()):
-    """Decisions for many tables at once. A spot is (hand, seat, names, style, question or None).
+def alike(a, b):
+    """Whether two sentences are nearly the same line."""
+    a, b = ({w.strip(".,!?\"'").lower() for w in s.replace("’", "'").split()} for s in (a, b))
+    return len(a & b) > 0.6 * min(len(a), len(b))
 
-    Sentences in `heard` were already said, so they are only used when there is nothing else to say."""
+
+def decide(mind, spots, rng, ideas=4, trials=400):
+    """Decisions for many tables at once.
+
+    A spot is (hand, seat, names, style, question or None, what this player already said tonight). Old lines are only
+    used again when there is nothing else to say."""
     turns = []
-    for hand, seat, names, style, asked in spots:
+    for hand, seat, names, style, asked, before in spots:
         chance, asked = equity(hand.hole[seat], hand.board, 1, trials, rng), asked or rng.choice(QUESTIONS)
-        turns.append(Turn(prompt(hand, seat, names, style, asked, chance), asked, chance))
+        turns.append(Turn(prompt(hand, seat, names, style, asked, chance, before[-5:]), asked, chance))
     for _ in range(3):
         waiting = [i for i, t in enumerate(turns) if not t.ideas]
         if not waiting:
@@ -68,9 +75,9 @@ def decide(mind, spots, rng, ideas=4, trials=400, heard=()):
             option, said = read(reply, spots[i][0].legal())
             if option and said:
                 turns[i].ideas.append((option, said, reply))
-    for t, (hand, seat, *_) in zip(turns, spots):
+    for t, (hand, seat, _, _, _, before) in zip(turns, spots):
         if t.ideas:
-            fresh = [i for i in t.ideas if i[1] not in heard]
+            fresh = [i for i in t.ideas if not any(alike(i[1], b) for b in before)] or [i for i in t.ideas if i[1] not in before]
             t.option, t.said, t.reply = choose(hand, seat, fresh or t.ideas, t.chance, rng)
         else:
             t.option = "check" if hand.legal()["check"] else "fold"  # it lost its tongue

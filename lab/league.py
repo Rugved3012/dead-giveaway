@@ -44,7 +44,7 @@ for title, rival in (("always calls", caller), ("careful, never bluffs", careful
             won.append((hand.stacks[me] - 1000) / 10)
         live = [t for t in live if not t[0].done]
         if live:
-            spots = [(h, me, [n if k == me else "Sam" for k in range(2)], PEOPLE[n], None) for h, me, n in live]
+            spots = [(h, me, [n if k == me else "Sam" for k in range(2)], PEOPLE[n], None, ()) for h, me, n in live]
             for (hand, me, _), turn in zip(live, decide(mind, spots, rng, a.ideas, 200)):
                 moves[turn.option] = moves.get(turn.option, 0) + 1
                 hand.act(*chips(hand, turn.option))
