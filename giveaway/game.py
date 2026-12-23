@@ -76,13 +76,13 @@ class Game:
     def _mark(self, chat, reply, said, option, asked, chance):
         a = reply.index(said)
         pieces, states = self.mind.trace(chat, reply, (a, a + len(said)), self.detector.layer)
-        marks = self.detector.score(states)
+        marks, hands = self.detector.score(states), self.detector.hand(states)
         claim = CLAIMS[int(self.mind.choose([claim_question(asked, said)], CLAIMS)[0].argmax())]
         heard = self.mind.choose([listener.question(self.name, self.hand.board, self.hand.pot, option, asked, said)], listener.WORDS)[0]
         self.reads.append(dict(
             hand=self.count, street=STREETS[self.hand.street], said=said, asked=asked, move=option, chance=round(chance, 3), claim=claim,
             truth=verdict(claim, chance), you=None, listener=bool(heard[0] > 0.5), machine=bool(self.detector.chance(marks.mean()) > 0.5),
-            paper=dict(words=[[p, round(float(m), 3)] for p, m in zip(pieces, marks)], chance=round(float(self.detector.chance(marks.mean())), 3))))
+            paper=dict(words=[[p, round(float(m), 3), round(float(h), 3)] for p, m, h in zip(pieces, marks, hands)], chance=round(float(self.detector.chance(marks.mean())), 3))))
 
     def _apply(self):
         move, self.pending = self.pending, None

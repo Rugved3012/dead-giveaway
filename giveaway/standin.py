@@ -37,6 +37,9 @@ class StandInDetector:
     def score(self, states):
         return np.asarray(states)[:, 0]
 
+    def hand(self, states):
+        return 1 / (1 + np.exp(np.asarray(states)[:, 0]))
+
     def chance(self, score):
         return 1 / (1 + np.exp(-np.asarray(score)))
 

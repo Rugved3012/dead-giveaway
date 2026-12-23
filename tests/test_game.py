@@ -14,6 +14,7 @@ class FakeMind:
 class FakeDetector:
     layer = 3
     def score(self, s): return s.mean(1)
+    def hand(self, s): return s.mean(1)
     def chance(self, s): return 1 / (1 + np.exp(-np.asarray(s)))
 
 def match(seed, machine=True): return Game(FakeMind(seed), FakeDetector(), "Duke", machine, random.Random(seed))
