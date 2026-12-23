@@ -25,7 +25,7 @@ class Game:
             raise ValueError(f"nobody called {opponent} plays here")
         self.mind, self.detector, self.name, self.machine = mind, detector, opponent, machine
         self.rng, self.stacks, self.count, self.button = rng or random.Random(), [STACK, STACK], 0, 1
-        self.reads, self.pending, self.phase = [], None, "over"
+        self.reads, self.pending, self.unmarked, self.phase = [], None, None, "over"
         self.deal()
 
     def deal(self):
@@ -48,8 +48,7 @@ class Game:
         move, to = chips(hand, t.option)
         pays = hand.legal()["call"] if move == "call" else to - hand.bets[1] if move == "raise" else 0
         self.pending = dict(move=move, to=to, pays=pays, asked=t.asked, said=t.said, all_in=pays >= hand.stacks[1] > 0)
-        if t.said:
-            self._mark(t.chat, t.reply, t.said, t.option, t.asked, t.chance)
+        self.unmarked = t if t.said else None
         self.phase = "read" if t.said and move != "fold" else "ai"
         if self.phase == "ai":
             self._apply()
@@ -57,6 +56,7 @@ class Game:
     def guess(self, bluffing):
         """Your read of the last sentence. Only now does the machine show its paper."""
         self._must("read")
+        self.mark()
         self.reads[-1]["you"] = bool(bluffing)
         self._apply()
         return self.reads[-1]["paper"] if self.machine else None
@@ -66,7 +66,12 @@ class Game:
         if self.phase != phase:
             raise WrongMoment(f"the match is waiting for '{self.phase}', not '{phase}'")
 
-    def _mark(self, chat, reply, said, option, asked, chance):
+    def mark(self):
+        """Lets the machine and the listener work on the last sentence, if they have not yet. Slow, so the server does it while you think."""
+        if not self.unmarked:
+            return
+        t = self.unmarked
+        chat, reply, said, option, asked, chance = t.chat, t.reply, t.said, t.option, t.asked, t.chance
         a = reply.index(said)
         pieces, states = self.mind.trace(chat, reply, (a, a + len(said)), self.detector.layer)
         marks, hands = self.detector.score(states), self.detector.hand(states)
@@ -76,8 +81,10 @@ class Game:
             hand=self.count, street=STREETS[self.hand.street], said=said, asked=asked, move=option, chance=round(chance, 3), claim=claim,
             truth=verdict(claim, chance), you=None, listener=bool(heard[0] > 0.5), machine=bool(self.detector.chance(marks.mean()) > 0.5),
             paper=dict(words=[[p, round(float(m), 3), round(float(h), 3)] for p, m, h in zip(pieces, marks, hands)], chance=round(float(self.detector.chance(marks.mean())), 3))))
+        self.unmarked = None
 
     def _apply(self):
+        self.mark()
         move, self.pending = self.pending, None
         self.hand.act(move["move"], move["to"])
         self.last = move

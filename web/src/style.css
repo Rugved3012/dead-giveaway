@@ -39,6 +39,7 @@ kbd { font: 400 .74em var(--type); opacity: .62; }
 .news i { font-style: normal; }
 .news .faint { opacity: .6; }
 .news q { font: 400 .92em/1.25 var(--type); opacity: .85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.news li:only-child q { white-space: normal; font-size: 1.1em; }
 .news .red { color: #ee8d80; }
 
 .welcome { position: absolute; inset: 0; display: grid; justify-items: center; align-content: end; gap: calc(12 * var(--u)); padding-bottom: 5.5%; text-align: center; background: linear-gradient(#0d070500 30%, #0d0705b0); }

@@ -23,6 +23,14 @@ class Table:
         except Exception as e:
             self.problem = f"{type(e).__name__}: {e}"
 
+    def _mark(self, game):
+        """Reads the AI's mind while the player is still listening to the sentence."""
+        with self.lock:
+            try:
+                game.mark()
+            except Exception as e:
+                print(f"marking failed: {type(e).__name__}: {e}", flush=True)
+
     def do(self, what, ask):
         if what == "status":
             return dict(ready=self.ready, problem=self.problem, people=list(PEOPLE), playing=self.game is not None)
@@ -40,6 +48,7 @@ class Table:
             elif what == "turn":
                 asked = ask.get("asked")
                 g.ai_turn(str(asked)[:120] if asked else None)
+                threading.Thread(target=self._mark, args=(g,), daemon=True).start()
             elif what == "guess":
                 paper = g.guess(bool(ask["bluffing"]))
             elif what == "deal":

@@ -43,7 +43,7 @@ a, b = int(len(y) * .6), int(len(y) * .8)
 train, pick, test = order[:a], order[a:b], order[b:]
 print(f"{len(y)} sentences, {y.mean():.0%} lies; train {len(train)}, choose {len(pick)}, test {len(test)}")
 
-best = None
+best = {}
 for part in ("before", "during"):
     for k, layer in enumerate(z["layers"]):
         x = z[part][:, k].astype(np.float32)
@@ -51,11 +51,14 @@ for part in ("before", "during"):
         for c in (1e-4, 1e-3, 1e-2):
             m = LogisticRegression(C=c, max_iter=2000, class_weight="balanced").fit(s.transform(x[train]), y[train])
             got = roc_auc_score(y[pick], m.decision_function(s.transform(x[pick])))
-            if best is None or got > best[0]:
-                best = (got, part, k, int(layer), c, s, m)
-_, part, k, layer, c, scale, model = best
+            if part not in best or got > best[part][0]:
+                best[part] = (got, part, k, int(layer), c, s, m)
+    print(f"best {part} the sentence: layer {best[part][3]}, C={best[part][4]}, {best[part][0]:.3f} on the 'choose' part")
+# The machine at the table uses the states during the sentence: only then does every word have its own share of the result.
+early = best["before"]
+_, part, k, layer, c, scale, model = best["during"]
 mind = lambda z, at: model.decision_function(scale.transform(z[part][at, k].astype(np.float32)))
-print(f"chosen: the state {part} the sentence, layer {layer}, C={c}")
+ahead = lambda z, at: early[6].decision_function(early[5].transform(z["before"][at, early[2]].astype(np.float32)))
 
 words = TfidfVectorizer(ngram_range=(1, 2), min_df=2, sublinear_tf=True).fit([rows[i]["said"] for i in train])
 squash = StandardScaler().fit(public([rows[i] for i in train]))
@@ -84,6 +87,7 @@ def report(title, rows, y, z, at):
     print(f"\n{title}: {len(at)} sentences, {y[at].mean():.0%} lies. 0.5 is guessing, 1 is perfect.")
     s, claim = mind(z, at), np.array([rows[i]["claim"] for i in at])
     print(f"  {'reading its mind':24}{spread(y[at], s)}")
+    print(f"  {'before its first word':24}{spread(y[at], ahead(z, at))}")
     for n, m in rivals.items():
         print(f"  {n:24}{spread(y[at], m.decision_function(seen([rows[i] for i in at], *kinds[n])))}")
     print(f"  {'trained on mixed-up':24}{spread(y[at], fake.decision_function(scale.transform(z[part][at, k].astype(np.float32))))}")
