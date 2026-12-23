@@ -57,3 +57,15 @@ class Mind:
         if len(set(ids)) < len(ids):
             raise ValueError("two of these words start the same way")
         return last[:, ids].softmax(-1).cpu().numpy()
+
+    @torch.inference_mode()
+    def trace(self, chat, reply, mark, layer):
+        """The pieces of the marked part of a reply, each with the AI's inner state at that moment."""
+        head = self.text(chat)
+        x = self.tok(head + reply, return_tensors="pt", return_offsets_mapping=True)
+        at = x.pop("offset_mapping")[0].numpy()
+        states = self.model.model(**x.to(0), output_hidden_states=True, use_cache=False).hidden_states[layer][0]
+        a, b = len(head) + mark[0], len(head) + mark[1]
+        inside = np.where((at[:, 1] > a) & (at[:, 0] < b) & (at[:, 1] > at[:, 0]))[0]
+        full = head + reply
+        return [full[max(a, at[i, 0]):min(b, at[i, 1])] for i in inside], states[inside.tolist()].float().cpu().numpy()

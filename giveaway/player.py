@@ -75,11 +75,11 @@ def read(text, legal):
     return move, said
 
 
-def play(hand, move):
-    """Turn a chosen option into chips: small is half the pot, big is the whole pot."""
+def chips(hand, move):
+    """Turn a chosen option into a legal bet: small is half the pot, big is the whole pot."""
     may = hand.legal()
     if not move.startswith("raise") and move != "all in":
-        return hand.act(move)
+        return move, 0
     after = hand.pot + may["call"]
     to = may["max"] if move == "all in" else hand.high + round(after * (0.5 if move == "raise small" else 1))
-    hand.act("raise", max(may["min"], min(to, may["max"])))
+    return "raise", max(may["min"], min(to, may["max"]))
