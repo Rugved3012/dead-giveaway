@@ -55,12 +55,12 @@ kbd { font: 400 .74em var(--type); opacity: .62; }
 .choices { display: flex; gap: 2em; align-items: center; }
 
 .closeup { z-index: 2; background: #1a110c url("/plates/closeup.webp") center / cover; font-size: max(13px, calc(21 * var(--u))); }
-.sheet { position: absolute; left: 0; top: 18%; width: 78%; height: 64%; mix-blend-mode: multiply; }
+.sheet { position: absolute; left: 0; top: 16.67%; width: 77.76%; height: 66.9%; mix-blend-mode: multiply; }
 .sheet canvas { width: 100%; height: 100%; display: block; }
 .closeup svg { position: absolute; inset: 0; width: 100%; height: 100%; filter: drop-shadow(-3px 9px 5px #0009); }
-.closeup polygon { fill: #8d877b; stroke: #d8d0be; stroke-width: 1; }
-.tape { position: absolute; left: 80%; padding: .18em .6em .1em; background: #1c1b1d; color: #f3eddd; font: 700 .95em/1.2 var(--type); letter-spacing: .06em; border-radius: 1px; box-shadow: 0 1px 2px #0008, inset 0 1px 0 #fff2; text-shadow: 0 1px 0 #0009; transform: rotate(-.6deg); }
-.foot { position: absolute; left: 4%; right: 4%; bottom: 4.5%; display: flex; align-items: center; gap: 1.6em; min-height: 3em; }
+.closeup polygon { fill: url(#steel); stroke: #2f2922; stroke-width: .8; }
+.tape { position: absolute; left: 79.6%; padding: .18em .6em .1em; background: #1c1b1d; color: #f3eddd; font: 700 .95em/1.2 var(--type); letter-spacing: .06em; border-radius: 1px; box-shadow: 0 1px 2px #0008, inset 0 1px 0 #fff2; text-shadow: 0 1px 0 #0009; transform: rotate(-.6deg); }
+.foot { position: absolute; left: 4%; right: 4%; bottom: 1.2%; display: flex; align-items: center; gap: 1.6em; min-height: 3em; }
 .verdict { font: 700 1.5em/1.2 var(--type); text-shadow: 0 1px 6px #000; }
 .verdict.red { color: #f0877a; }
 

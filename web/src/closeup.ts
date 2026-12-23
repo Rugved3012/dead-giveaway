@@ -5,6 +5,9 @@ import type { Paper as Marks } from "./api.ts";
 import { calm } from "./room.ts";
 import { sound } from "./sound.ts";
 
+/** In pixels of the close-up picture: the two pivots the pens turn on, and the paper. */
+const PIVOT = [[1390, 290], [1390, 625]], SHEET = { width: 1294, top: 156, height: 626 };
+
 export class CloseUp {
   readonly box = document.createElement("section");
   private arms: SVGPolygonElement[] = [];
@@ -24,7 +27,13 @@ export class CloseUp {
     const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
     svg.setAttribute("viewBox", `0 0 1664 936`);
     svg.setAttribute("aria-hidden", "true");
-    for (let i = 0; i < 2; i++) { const p = document.createElementNS(svg.namespaceURI, "polygon") as SVGPolygonElement; svg.append(p); this.arms.push(p); }
+    svg.innerHTML = `<defs><linearGradient id="steel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1e6d0"/><stop offset=".45" stop-color="#a1978a"/><stop offset="1" stop-color="#4b443c"/></linearGradient></defs>`;
+    for (const [x, y] of PIVOT) {
+      const p = document.createElementNS(svg.namespaceURI, "polygon") as SVGPolygonElement, cap = document.createElementNS(svg.namespaceURI, "circle");
+      for (const [k, v] of Object.entries({ cx: x, cy: y, r: 13, fill: "url(#steel)", stroke: "#3b332a", "stroke-width": 1.5 })) cap.setAttribute(k, String(v));
+      svg.append(p, cap);
+      this.arms.push(p);
+    }
     this.verdict.className = "verdict";
     this.verdict.setAttribute("role", "status");
     this.go.textContent = "Back to the table";
@@ -34,7 +43,7 @@ export class CloseUp {
     foot.className = "foot";
     foot.append(this.verdict, this.go);
     // What each pen shows, on embossed label tape stuck beside it.
-    const labels = [["Lying", "27%"], ["Likes its hand", "64%"]].map(([text, top]) => { const l = document.createElement("span"); l.className = "tape"; l.textContent = text; l.style.top = top; return l; });
+    const labels = [["Lying", "37%"], ["Likes its hand", "73%"]].map(([text, top]) => { const l = document.createElement("span"); l.className = "tape"; l.textContent = text; l.style.top = top; return l; });
     this.box.append(sheet, svg, ...labels, foot);
   }
 
@@ -66,11 +75,10 @@ export class CloseUp {
   private last = 0;
   frame() {
     if (!this.open) return;
-    // The paper covers 0 to 78% of the width and 18 to 82% of the height of this picture.
-    const x = 1664 * 0.78 * (PAPER.pen / PAPER.width), top = 936 * 0.18, tall = 936 * 0.64;
-    [[1372, 0.33], [1372, 0.70]].forEach(([px, py], i) => {
-      const y = top + (this.paper.tip(i) / PAPER.height) * tall, y0 = py * 936;
-      this.arms[i].setAttribute("points", `${px},${y0 - 7} ${px},${y0 + 7} ${x},${y + 1.6} ${x - 5},${y} ${x},${y - 1.6}`);
+    const x = SHEET.width * (PAPER.pen / PAPER.width);
+    PIVOT.forEach(([px, py], i) => {
+      const y = SHEET.top + (this.paper.tip(i) / PAPER.height) * SHEET.height;
+      this.arms[i].setAttribute("points", `${px + 24},${py - 6} ${px + 24},${py + 6} ${x},${y + 1.8} ${x - 6},${y} ${x},${y - 1.8}`);
     });
     const y = this.paper.strip.pens[0].y, speed = Math.abs(y - this.last);
     if (speed > 0.012) sound.pen(speed * 6);
