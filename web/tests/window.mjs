@@ -23,10 +23,11 @@ try {
   if (part === "match") {
     await e.js(`document.querySelectorAll(".photo")[${process.argv[4] ?? 0}].focus()`);
     await enter();
-    let ended = 0, reads = 0, shots = 0, turn = 0, longest = 0, pressed = Date.now();
+    let ended = 0, reads = 0, shots = 0, turn = 0, longest = 0, before = "", last = "sitting down", pressed = Date.now(); const waits = [];
     while (ended < hands) {
       const keys = await e.until(`(k=>k.length&&k)(${KEYS})||(document.querySelector(".closeup:not([hidden]) .plain:not([hidden])")&&["paper"])`, 90);
-      longest = Math.max(longest, Date.now() - pressed);
+      const took = Date.now() - pressed; waits.push(took); if (took > longest) { longest = took; before = `${last} to ${keys.join("/")}`; }
+      last = keys.join("/");
       const wrong = keys[0] === "paper" ? [] : await layout();
       if (wrong.length) { ok("layout", false, wrong.join("; ")); await e.shot(`match-wrong-${++shots}`); }
       if (keys[0] === "paper") { if (reads < 4) await e.shot(`match-${++shots}-paper`); await enter(); }
@@ -39,7 +40,7 @@ try {
       } else if (keys.includes("f")) { if (turn++ < 3) await e.shot(`match-${++shots}-move`); await e.press(keys.includes("r") && Math.random() < 0.12 ? "r" : "c"); }
       pressed = Date.now(); await wait(350);
     }
-    ok(`${ended} hands and ${reads} reads with the keyboard`, reads > 0, `longest wait ${(longest / 1000).toFixed(1)} s`);
+    ok(`${ended} hands and ${reads} reads with the keyboard`, reads > 0, `waits: half under ${(waits.sort((a, b) => a - b)[waits.length >> 1] / 1000).toFixed(1)} s, longest ${(longest / 1000).toFixed(1)} s (${before})`);
     ok("the score counts", /Right reads/.test(await text(".score")), (await text(".score")).replace(/\s+/g, " "));
   }
   if (part === "ten") {
