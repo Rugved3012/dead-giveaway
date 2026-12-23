@@ -1,5 +1,5 @@
 """Connects the game window to the AI. Runs only on this computer: python -m giveaway.server, then open http://127.0.0.1:8811"""
-import argparse, json, mimetypes, threading
+import argparse, json, mimetypes, socket, threading, webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -126,8 +126,17 @@ if __name__ == "__main__":
     a = argparse.ArgumentParser()
     a.add_argument("--port", type=int, default=8811)
     a.add_argument("--stand-in", action="store_true", help="play against a scripted stand-in, to work on the window without the AI")
+    a.add_argument("--open", action="store_true", help="open the game in the browser")
     a = a.parse_args()
     if a.stand_in:
         from .standin import load
-    print(f"Dead Giveaway is on http://127.0.0.1:{a.port}", flush=True)
-    serve(load if a.stand_in else real, a.port).serve_forever()
+    url = f"http://127.0.0.1:{a.port}"
+    with socket.socket() as s:
+        running = s.connect_ex(("127.0.0.1", a.port)) == 0
+    if not running:
+        server = serve(load if a.stand_in else real, a.port)
+    print(f"Dead Giveaway is already running at {url}" if running else f"Dead Giveaway is on {url}", flush=True)
+    if a.open:
+        webbrowser.open(url)
+    if not running:
+        server.serve_forever()

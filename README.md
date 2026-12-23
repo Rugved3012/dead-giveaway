@@ -4,7 +4,7 @@
 
 Project 11/60 · Rugved Korhale & Nikita Kaner
 
-![Duke makes a claim, the pens of the lie detector swing, and the cards show whether he lied](docs/bluff.webp)
+![Duke raises with a four and a two and says: You are gonna need a better hand than this to beat me. The pens swing, the ink turns red, and the cards show the bluff.](docs/bluff.webp)
 
 You play Texas Hold'em, one against one, against a language model that runs on your own graphics card. With every move it says something about its cards, and it decides by itself whether that is true. You press **Bluffing** or **Has it**. Then the machine shows what was going on inside the AI while it spoke: word by word, in red ink when it lies.
 
@@ -57,7 +57,7 @@ The limits were fixed before any result was seen. A sentence that calls the hand
 You need Windows, an NVIDIA card with 6 GB, Python 3.12, Node.js and about 10 GB of disk.
 
 1. Run `setup.bat`. It installs everything into this folder and downloads the AI (3.6 GB, once).
-2. Run `start.bat`. The AI needs about half a minute to wake up.
+2. Run `start.bat`. The game opens in your browser, and the AI needs up to a minute to wake up.
 
 After that nothing goes online. Cards, talk and mind reading all happen on your computer. Keys: **B** bluffing, **H** has it, **F** fold, **C** check or call, **R** raise, **Space** next hand.
 
