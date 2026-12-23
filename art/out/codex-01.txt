@@ -1,0 +1,15 @@
+Completed all five images in [art/concept/](art/concept/), using the built-in image generator. I inspected each attempt and kept the strongest versions.
+
+| Image | Resolution | Remaining weakness |
+|---|---|---|
+| [Table](art/concept/table.png) | 1664 × 936 | Felt is darker than intended. The detector sits tight against the right edge. |
+| [Vera](art/concept/vera.png) | 1086 × 1448 | Hands are slightly too deliberately posed. |
+| [Duke](art/concept/duke.png) | 1086 × 1448 | Fingertips sit close to the bottom edge. |
+| [Mina](art/concept/mina.png) | 1086 × 1448 | Freckles are slightly overpronounced. |
+| [Otto](art/concept/otto.png) | 1086 × 1448 | His shirt catches more light than the other players’ clothing. |
+
+All seven visible cards have distinct identities and correct pip counts. The machine has four pens, four traces, eight knobs and one pressure dial.
+
+The table uses the largest exact 16:9 crop available from the generated output. [Generation prompts](art/out/01-concept-prompts.md) are saved separately.
+
+Everything stayed inside `art/`. Nothing was installed, committed or published.
