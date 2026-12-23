@@ -87,7 +87,7 @@ for name, how in kinds.items():
     fits = [LogisticRegression(C=c, max_iter=3000, class_weight="balanced").fit(z[train], t.y[train]) for c in (.03, .1, .3, 1, 3, 10)]
     rivals[name] = max(fits, key=lambda m: roc_auc_score(t.y[pick], m.decision_function(z[pick])))
 
-report = {}
+report, heard = {}, set(said(t))
 for path in a.test:
     s = Set(path)
     p = 1 / (1 + np.exp(-(slope * model.decision_function(inside(s)) + shift)))
@@ -104,7 +104,12 @@ for path in a.test:
     for w in ("strong", "weak"):
         q = np.array([row["claim"] == w for row in s.rows])
         if min(s.y[q].sum(), (~s.y[q]).sum()) >= 10:
-            print(f"  only '{w}' claims ({q.sum()}): mind {roc_auc_score(s.y[q], p[q]):.3f}")
+            r[w] = dict(sentences=int(q.sum()), mind=round(roc_auc_score(s.y[q], p[q]), 3), hand=round(roc_auc_score(s.y[q], out["only how good it thinks its hand is"][q]), 3))
+            print(f"  only '{w}' claims ({q.sum()}): mind {r[w]['mind']:.3f}, only how good it thinks its hand is {r[w]['hand']:.3f}")
+    new = np.array([text not in heard for text in said(s)])
+    if min(s.y[new].sum(), (~s.y[new]).sum()) >= 10:
+        r["new_lines"] = dict(sentences=int(new.sum()), mind=round(roc_auc_score(s.y[new], p[new]), 3), words=round(roc_auc_score(s.y[new], out["words"][new]), 3))
+        print(f"  only lines that were never said in the training ({new.sum()}): mind {r['new_lines']['mind']:.3f}, words {r['new_lines']['words']:.3f}")
     for name in sorted({row["name"] for row in s.rows}):
         q = np.array([row["name"] == name for row in s.rows])
         print(f"  {name}: {q.sum()} sentences, mind {roc_auc_score(s.y[q], p[q]):.3f}")
