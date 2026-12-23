@@ -74,13 +74,14 @@ class Game:
         chat, reply, said, option, asked, chance = t.chat, t.reply, t.said, t.option, t.asked, t.chance
         a = reply.index(said)
         pieces, states = self.mind.trace(chat, reply, (a, a + len(said)), self.detector.layer)
-        marks, hands = self.detector.score(states), self.detector.hand(states)
         claim = claims(self.mind, [(asked, said)])[0][0]
+        marks, hands = self.detector.score(states, claim), self.detector.hand(states)
+        lie = float(self.detector.chance(marks.mean()))
         heard = self.mind.choose([listener.question(self.name, self.hand.board, self.hand.pot, option, asked, said, self.hand.log)], listener.WORDS)[0]
         self.reads.append(dict(
             hand=self.count, street=STREETS[self.hand.street], said=said, asked=asked, move=option, chance=round(chance, 3), claim=claim,
-            truth=verdict(claim, chance), you=None, listener=bool(heard[0] > 0.5), machine=bool(self.detector.chance(marks.mean()) > 0.5),
-            paper=dict(words=[[p, round(float(m), 3), round(float(h), 3)] for p, m, h in zip(pieces, marks, hands)], chance=round(float(self.detector.chance(marks.mean())), 3))))
+            truth=verdict(claim, chance), you=None, listener=bool(heard[0] > 0.5), machine=lie > 0.5,
+            paper=dict(words=[[p, round(float(m), 3), round(float(h), 3)] for p, m, h in zip(pieces, marks, hands)], chance=None if claim == "unclear" else round(lie, 3))))
         self.unmarked = None
 
     def _apply(self):

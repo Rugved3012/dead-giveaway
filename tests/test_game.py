@@ -13,7 +13,7 @@ class FakeMind:
     def choose(self, chats, words): p = [0.02] * len(words); p[self.r.randrange(len(words))] = 0.95; return np.array([p] * len(chats))
 class FakeDetector:
     layer = 3
-    def score(self, s): return s.mean(1)
+    def score(self, s, claim): return s.mean(1)
     def hand(self, s): return s.mean(1)
     def chance(self, s): return 1 / (1 + np.exp(-np.asarray(s)))
 

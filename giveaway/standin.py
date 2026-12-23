@@ -35,8 +35,8 @@ class StandInMind:
 class StandInDetector:
     layer = 0
 
-    def score(self, states):
-        return np.asarray(states)[:, 0]
+    def score(self, states, claim):
+        return np.asarray(states)[:, 0] * (claim != "unclear")
 
     def hand(self, states):
         return 1 / (1 + np.exp(np.asarray(states)[:, 0]))

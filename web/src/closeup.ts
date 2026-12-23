@@ -64,7 +64,7 @@ export class CloseUp {
     });
     this.box.onpointerdown = null;
     this.verdict.textContent = machineSays(marks.chance, name);
-    this.verdict.classList.toggle("red", marks.chance > 0.55);
+    this.verdict.classList.toggle("red", (marks.chance ?? 0) > 0.55);
     this.go.hidden = false;
     this.go.focus({ preventScroll: true });
     await new Promise<void>((ok) => (this.leave = ok));

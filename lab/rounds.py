@@ -20,7 +20,7 @@ for r in rows:
     count[r["verdict"]] += 1
     a = r["reply"].index(r["said"])
     pieces, states = mind.trace(r["chat"], r["reply"], (a, a + len(r["said"])), detector.layer)
-    marks, hands = detector.score(states), detector.hand(states)
+    marks, hands = detector.score(states, r["claim"]), detector.hand(states)
     raising = r["move"] in ("raise small", "raise big", "all in")
     kept.append(dict(name=r["name"], hole=r["hole"], board=r["board"], pot=r["pot"], call=r["legal"]["call"], move="raise" if raising else r["move"], to=r["to"] if raising else 0,
                      all_in=raising and r["to"] == r["legal"]["max"], asked=r["asked"], said=r["said"], claim=r["claim"], chance=r["chance"], truth=r["verdict"], listener=r["listener"] > 0.5,

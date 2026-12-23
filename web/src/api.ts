@@ -1,7 +1,8 @@
 /** Talks to the Python server on this computer, which holds the cards and runs the AI. */
 export interface May { check: boolean; call: number; raise: boolean; min: number; max: number }
 export interface Said { asked: string; said: string; move?: string; to?: number; all_in?: boolean }
-export interface Paper { words: [string, number, number][]; chance: number }
+/** The chance is null when the sentence claimed nothing, so there was nothing to compare. */
+export interface Paper { words: [string, number, number][]; chance: number | null }
 export interface Read { said: string; asked: string; move: string; claim: string; chance: number; truth: "lie" | "truth" | null; you: boolean | null; machine: boolean; listener: boolean; paper?: Paper }
 export interface View {
   phase: "you" | "ai" | "read" | "over" | "end"; hand: number; name: string; machine: boolean; button: number; blinds: [number, number]; street: string;

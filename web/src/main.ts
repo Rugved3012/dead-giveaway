@@ -252,7 +252,7 @@ async function tenBluffs() {
     });
   }
   clear();
-  news.replaceChildren(make("h2", "", ending(tally)), make("p", "", "Every line was made up by the AI on its own. Nobody told it when to lie, and the machine had never heard these ten before."), button("Ten more", "Space", tenBluffs), button("Leave the table", "L", welcome));
+  news.replaceChildren(make("h2", "", ending(tally)), make("p", "", "Every line was made up by the AI on its own. Nobody told it when to lie, and the machine had never seen these ten hands."), button("Ten more", "Space", tenBluffs), button("Leave the table", "L", welcome));
 }
 
 /** Before the match: an empty chair and four photographs on the table. */

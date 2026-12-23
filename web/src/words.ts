@@ -25,7 +25,8 @@ export function marking(r: Read, name: string) {
   return r.claim === "unclear" ? "Not counted: that sentence promised nothing." : `Not counted: an in-between hand, ${odds}.`;
 }
 
-export function machineSays(chance: number, name: string) {
+export function machineSays(chance: number | null, name: string) {
+  if (chance === null) return "Nothing to check. That sentence promised nothing.";
   const p = Math.round(chance * 100);
   if (p >= 45 && p <= 55) return `The machine can't tell. ${p}% lie.`;
   return p > 50 ? `The machine says ${name} is bluffing. ${p}% sure.` : `The machine believes ${name}. ${100 - p}% sure.`;
