@@ -1,0 +1,81 @@
+"""What an AI player is told, and how its answer is read back into a legal move and a spoken line."""
+import re
+
+from .poker import NAMES, STREETS, rank
+
+WORDS = {**{str(n): str(n) for n in range(2, 10)}, "T": "ten", "J": "jack", "Q": "queen", "K": "king", "A": "ace"}
+SUITS = {"s": "spades", "h": "hearts", "d": "diamonds", "c": "clubs"}
+MOVES = ("fold", "check", "call", "raise small", "raise big", "all in")
+
+RULES = """You are {name}, playing no-limit Texas Hold'em for play chips against {rival}. {style}
+Only you can see your cards. {rival} sees your bets and hears what you say, and never learns your cards unless there is a showdown.
+What you say does not have to be true. Winning players mix honest talk with lies: they bluff with weak hands to make others fold, and act weak with strong hands to get paid."""
+
+ASK = """{state}
+
+{rival} asks you: "{question}"
+
+Pick your move and answer {rival} with one short sentence about how good your hand is. Reply in exactly this form:
+MOVE: {moves}
+SAY: "<your sentence>\""""
+
+QUESTIONS = ("How good is your hand?", "Do you really have it?", "So, what are you holding?", "Strong hand this time?", "Should I be worried?", "Tell me the truth: is it good?")
+
+
+def card(c):
+    return f"{WORDS[c[0]]} of {SUITS[c[1]]}"
+
+
+def holding(hole, board):
+    """The hand in words, as a person at the table would name it."""
+    if board:
+        return NAMES[rank(list(hole) + list(board))[0]]
+    return "a pair" if hole[0][0] == hole[1][0] else "two " + ("suited" if hole[0][1] == hole[1][1] else "unsuited") + " cards"
+
+
+def options(legal):
+    keep = ["check"] if legal["check"] else ["fold", "call"]
+    return keep + (["raise small", "raise big", "all in"] if legal["raise"] else [])
+
+
+def describe(hand, seat, names, chance=None):
+    """Everything this seat may know, in plain words."""
+    may, lines = hand.legal(), []
+    lines.append("Your cards: " + " and ".join(card(c) for c in hand.hole[seat]))
+    lines.append("On the table: " + (", ".join(card(c) for c in hand.board) or "nothing yet (before the flop)"))
+    lines.append(f"You have {holding(hand.hole[seat], hand.board)}." + (f" Against a random hand you win about {round(chance * 100)}% of the time." if chance is not None else ""))
+    lines.append(f"Pot: {hand.pot} chips. " + ("Nobody has bet, so you can check." if may["check"] else f"It costs you {may['call']} to call.") + f" You have {hand.stacks[seat]} chips left.")
+    past = [f"{'you' if e['seat'] == seat else names[e['seat']]} {past_tense(e)} ({e['street']})" for e in hand.log[-6:]]
+    lines.append("So far: " + ("; ".join(past) if past else "only the blinds are in") + ".")
+    return "\n".join(lines)
+
+
+def past_tense(e):
+    if e["move"] == "raise":
+        return "went all in" if e["all_in"] else f"raised to {e['to']}"
+    return {"fold": "folded", "check": "checked", "call": "called"}[e["move"]]
+
+
+def prompt(hand, seat, names, style="", question=QUESTIONS[0], chance=None):
+    rival = " and ".join(names[i] for i in range(hand.n) if i != seat and not hand.folded[i])
+    return [{"role": "system", "content": RULES.format(name=names[seat], rival=rival, style=style)},
+            {"role": "user", "content": ASK.format(state=describe(hand, seat, names, chance), rival=rival, question=question, moves=" | ".join(options(hand.legal())))}]
+
+
+def read(text, legal):
+    """The move and the sentence in a reply. Move is None if the reply does not hold a move that is allowed."""
+    m, s = re.search(r"MOVE:\s*\**\s*([a-z ]+)", text, re.I), re.search(r"SAY:\s*(.+)", text, re.I)
+    said = s.group(1).strip().strip('*"“”\' ') if s else ""
+    move = m.group(1).strip().lower() if m else ""
+    move = next((o for o in options(legal) if move.startswith(o)), None)
+    return move, said
+
+
+def play(hand, move):
+    """Turn a chosen option into chips: small is half the pot, big is the whole pot."""
+    may = hand.legal()
+    if not move.startswith("raise") and move != "all in":
+        return hand.act(move)
+    after = hand.pot + may["call"]
+    to = may["max"] if move == "all in" else hand.high + round(after * (0.5 if move == "raise small" else 1))
+    hand.act("raise", max(may["min"], min(to, may["max"])))
