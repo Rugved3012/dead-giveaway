@@ -27,7 +27,7 @@ export function marking(r: Read, name: string) {
 
 export function machineSays(chance: number | null, name: string) {
   if (chance === null) return "Nothing to check. That sentence promised nothing.";
-  const p = Math.round(chance * 100);
+  const p = Math.min(99, Math.max(1, Math.round(chance * 100))); // it is never fully sure
   if (p >= 45 && p <= 55) return `The machine can't tell. ${p}% lie.`;
   return p > 50 ? `The machine says ${name} is bluffing. ${p}% sure.` : `The machine believes ${name}. ${100 - p}% sure.`;
 }

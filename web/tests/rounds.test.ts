@@ -21,6 +21,6 @@ test("the game's own sentences are right", () => {
   const v = { name: "Duke", won: [120, 0], showdown: true, you_have: "a flush", they_have: "a pair" } as unknown as View;
   expect(result(v)).toBe("You win 120 with a flush. Duke had a pair."); expect(result({ ...v, won: [0, 120], showdown: false } as View)).toBe("You fold. Duke takes 120."); expect(result({ ...v, won: [60, 60] } as View)).toContain("split");
   expect(deed("Vera", { move: "raise", to: 80 })).toBe("Vera raises to 80"); expect(deed("Vera", { move: "raise", to: 990, all_in: true })).toBe("Vera goes all in");
-  expect(machineSays(0.87, "Mina")).toBe("The machine says Mina is bluffing. 87% sure."); expect(machineSays(0.12, "Mina")).toBe("The machine believes Mina. 88% sure."); expect(machineSays(0.5, "Mina")).toContain("can't tell"); expect(machineSays(null, "Mina")).toContain("Nothing to check");
+  expect(machineSays(0.87, "Mina")).toBe("The machine says Mina is bluffing. 87% sure."); expect(machineSays(0.12, "Mina")).toBe("The machine believes Mina. 88% sure."); expect(machineSays(0.5, "Mina")).toContain("can't tell"); expect(machineSays(0.999, "Mina")).toContain("99% sure"); expect(machineSays(null, "Mina")).toContain("Nothing to check");
   const r = { claim: "strong", chance: 0.21, truth: "lie" } as never; expect(marking(r, "Otto")).toBe("A bluff. The hand was 21% to win."); expect(marking({ claim: "weak", chance: 0.9, truth: "lie" } as never, "Otto")).toBe("A trap. He played it down at 90%.");
 });
