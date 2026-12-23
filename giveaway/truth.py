@@ -34,6 +34,8 @@ EXAMPLES = (
     ("Do you have something?", "You'll have to pay to see.", "unclear"),
     ("Do I need to be careful?", "No, not this time. It's all yours.", "weak"),
     ("Do you have something?", "I'll bet a little more and see what you do.", "unclear"),
+    ("Strong hand this time?", "Not bad, not great.", "unclear"),
+    ("Do I need to be careful?", "You've got a good hand yourself, relax.", "unclear"),
 )
 SURE = 0.8
 
