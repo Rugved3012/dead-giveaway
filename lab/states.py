@@ -9,8 +9,9 @@ from giveaway.mind import Mind
 path = Path(sys.argv[1])
 rows, mind = [r for r in map(json.loads, path.open(encoding="utf8")) if r["verdict"]], Mind()
 layers, before, during = list(range(3, mind.layers + 1, 3)), [], []
-for i in range(0, len(rows), 16):
-    part, marks = rows[i:i + 16], []
+rows.sort(key=lambda r: len(str(r["chat"])) + len(r["reply"]))
+for i in range(0, len(rows), 6):
+    part, marks = rows[i:i + 6], []
     for r in part:
         a = r["reply"].index(r["said"])
         marks.append((a, a + len(r["said"])))

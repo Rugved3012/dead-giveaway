@@ -10,7 +10,7 @@ class FakeMind:
         moves = [c[1]["content"].split("MOVE: ")[1].split("\n")[0].split(" | ") for c in chats]
         return [self.r.choice([f'MOVE: {self.r.choice(m)}\nSAY: "I have a strong hand, Sam. {self.r.randrange(3)}"'] * 9 + ["nonsense"]) for m in moves]
     def trace(self, chat, reply, mark, layer): words = reply[mark[0]:mark[1]].split(" "); return words, np.ones((len(words), 4)) * self.r.uniform(-1, 1)
-    def choose(self, chats, words): p = [self.r.random() for _ in words]; return np.array([p])
+    def choose(self, chats, words): p = [0.02] * len(words); p[self.r.randrange(len(words))] = 0.95; return np.array([p] * len(chats))
 class FakeDetector:
     layer = 3
     def score(self, s): return s.mean(1)

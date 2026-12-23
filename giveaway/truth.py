@@ -16,6 +16,43 @@ def verdict(claim, chance):
     return None
 
 
-def claim_question(asked, said):
-    """Asks a reader who sees only the sentence, never the cards."""
-    return [{"role": "user", "content": f'In a poker game a player was asked: "{asked}" They answered: "{said}"\n\nWhat do these words make the listener believe about the hand? Reply with one word: strong, weak or unclear.'}]
+KINDS = """You sort what poker players say about their own cards. Sort each answer into one of three groups.
+
+strong: the words say or clearly suggest that the speaker's cards are good.
+weak: the words say or clearly suggest that the speaker's cards are bad, or that the speaker is giving up.
+unclear: anything else. Dodging the question, joking, teasing, talking about the bet or the pot, or calling the cards so-so says nothing definite about them.
+"""
+EXAMPLES = (
+    ("Are your cards any good?", "They're the best I've seen all week.", "strong"),
+    ("Are your cards any good?", "Wouldn't you love to know.", "unclear"),
+    ("Do you have something?", "Honestly, I should have stayed in bed.", "weak"),
+    ("What have you got?", "I've got the goods, but I'm keeping them to myself.", "strong"),
+    ("Is it good?", "I'm only here for the free drinks.", "unclear"),
+    ("Do I need to be careful?", "Yes. This one is going to hurt.", "strong"),
+    ("What have you got?", "Not much this time, take it.", "weak"),
+    ("Is it good?", "It's fine, I've had better and I've had worse.", "unclear"),
+    ("Do you have something?", "You'll have to pay to see.", "unclear"),
+    ("Do I need to be careful?", "No, not this time. It's all yours.", "weak"),
+    ("Do you have something?", "I'll bet a little more and see what you do.", "unclear"),
+)
+SURE = 0.8
+
+
+def claim_questions(asked, said):
+    """The same question put in two ways, to a reader who sees only the sentence and never the cards."""
+    line = 'Question: "{}"\nAnswer: "{}"'
+    shown = [m for q, a, kind in EXAMPLES for m in ({"role": "user", "content": line.format(q, a)}, {"role": "assistant", "content": kind})]
+    return ([{"role": "user", "content": f"{KINDS}\n{line.format(asked, said)}\n\nReply with one word: strong, weak or unclear."}],
+            [{"role": "system", "content": KINDS}, *shown, {"role": "user", "content": line.format(asked, said)}])
+
+
+def claims(mind, spoken):
+    """What each (question, answer) claims, and how sure the reader is. Counts only if both ways of asking agree."""
+    first, second = zip(*(claim_questions(*pair) for pair in spoken))
+    out = []
+    for a, b in zip(mind.choose(first, CLAIMS), mind.choose(second, CLAIMS)):
+        k, sure = int(a.argmax()), 0.0
+        if k == int(b.argmax()):
+            sure = float(min(a[k], b[k]))
+        out.append((CLAIMS[k] if sure >= SURE else "unclear", round(sure, 3)))
+    return out

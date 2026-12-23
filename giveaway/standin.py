@@ -27,11 +27,9 @@ class StandInMind:
         return [(" " if i else "") + w for i, w in enumerate(words)], np.array([[base + self.r.gauss(0, 1.2)] for _ in words])
 
     def choose(self, chats, words):
-        text = chats[0][-1]["content"]
         if words[0] == "strong":
-            return np.array([[0.1, 0.8, 0.1] if any(l in text for l in LINES["weak"]) else [0.8, 0.1, 0.1]])
-        p = self.r.random()
-        return np.array([[p, 1 - p]])
+            return np.array([[0.05, 0.9, 0.05] if any(l in c[-1]["content"] for l in LINES["weak"]) else [0.9, 0.05, 0.05] for c in chats])
+        return np.array([[p, 1 - p] for p in (self.r.random() for _ in chats)])
 
 
 class StandInDetector:

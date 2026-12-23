@@ -9,7 +9,7 @@ from .brain import decide
 from .people import PEOPLE
 from .player import chips
 from .poker import Hand, NAMES, STREETS, rank
-from .truth import CLAIMS, claim_question, verdict
+from .truth import claims, verdict
 
 STACK, BLINDS = 1000, ((5, 10), (10, 20), (20, 40), (40, 80))
 HANDS_PER_LEVEL = 8
@@ -70,7 +70,7 @@ class Game:
         a = reply.index(said)
         pieces, states = self.mind.trace(chat, reply, (a, a + len(said)), self.detector.layer)
         marks, hands = self.detector.score(states), self.detector.hand(states)
-        claim = CLAIMS[int(self.mind.choose([claim_question(asked, said)], CLAIMS)[0].argmax())]
+        claim = claims(self.mind, [(asked, said)])[0][0]
         heard = self.mind.choose([listener.question(self.name, self.hand.board, self.hand.pot, option, asked, said, self.hand.log)], listener.WORDS)[0]
         self.reads.append(dict(
             hand=self.count, street=STREETS[self.hand.street], said=said, asked=asked, move=option, chance=round(chance, 3), claim=claim,
