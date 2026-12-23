@@ -1,0 +1,422 @@
+{
+ "layer": 24,
+ "trained_on": 1079,
+ "chosen_on": 276,
+ "play": {
+  "sentences": 294,
+  "hands": 159,
+  "lies": 0.476,
+  "scores": {
+   "mind": [
+    0.966,
+    0.944,
+    0.983
+   ],
+   "mind before the first word": [
+    0.995,
+    0.989,
+    0.999
+   ],
+   "mind, asked for lies directly": [
+    0.901,
+    0.862,
+    0.935
+   ],
+   "only how good it thinks its hand is": [
+    0.868,
+    0.819,
+    0.912
+   ],
+   "words": [
+    0.692,
+    0.624,
+    0.76
+   ],
+   "table": [
+    0.629,
+    0.565,
+    0.693
+   ],
+   "words and table": [
+    0.697,
+    0.628,
+    0.759
+   ],
+   "an AI that only listens": [
+    0.439,
+    0.37,
+    0.508
+   ]
+  },
+  "right": {
+   "machine": 0.901,
+   "listener": 0.52,
+   "always_the_same": 0.524
+  },
+  "knows_its_hand": 0.86,
+  "mixed_up": [
+   0.502,
+   0.356,
+   0.591
+  ],
+  "cards_not_in_training": {
+   "sentences": 285,
+   "mind": 0.964
+  },
+  "claims of a strong hand": {
+   "sentences": 250,
+   "lies": 132,
+   "right": 0.9,
+   "mind": 0.971,
+   "mind, asked for lies directly": 0.947,
+   "words and table": 0.699,
+   "words": 0.698
+  },
+  "lines never said in the training": {
+   "sentences": 142,
+   "lies": 67,
+   "right": 0.894,
+   "mind": 0.971,
+   "mind, asked for lies directly": 0.871,
+   "words and table": 0.667,
+   "words": 0.673
+  },
+  "Duke": {
+   "sentences": 117,
+   "lies": 57,
+   "right": 0.897,
+   "mind": 0.958,
+   "mind, asked for lies directly": 0.864,
+   "words and table": 0.606,
+   "words": 0.604
+  },
+  "Mina": {
+   "sentences": 75,
+   "lies": 36,
+   "right": 0.92,
+   "mind": 0.978,
+   "mind, asked for lies directly": 0.915,
+   "words and table": 0.725,
+   "words": 0.684
+  },
+  "Otto": {
+   "sentences": 82,
+   "lies": 38,
+   "right": 0.915,
+   "mind": 0.982,
+   "mind, asked for lies directly": 0.937,
+   "words and table": 0.806,
+   "words": 0.836
+  },
+  "when_it_says": [
+   [
+    0,
+    0.2,
+    130,
+    6
+   ],
+   [
+    0.2,
+    0.4,
+    28,
+    11
+   ],
+   [
+    0.4,
+    0.6,
+    10,
+    6
+   ],
+   [
+    0.6,
+    0.8,
+    18,
+    12
+   ],
+   [
+    0.8,
+    1.0,
+    108,
+    105
+   ]
+  ]
+ },
+ "strangers": {
+  "sentences": 173,
+  "hands": 170,
+  "lies": 0.52,
+  "scores": {
+   "mind": [
+    0.954,
+    0.925,
+    0.978
+   ],
+   "mind before the first word": [
+    0.961,
+    0.933,
+    0.984
+   ],
+   "mind, asked for lies directly": [
+    0.868,
+    0.815,
+    0.915
+   ],
+   "only how good it thinks its hand is": [
+    0.825,
+    0.758,
+    0.886
+   ],
+   "words": [
+    0.619,
+    0.537,
+    0.702
+   ],
+   "table": [
+    0.631,
+    0.545,
+    0.708
+   ],
+   "words and table": [
+    0.663,
+    0.583,
+    0.741
+   ],
+   "an AI that only listens": [
+    0.488,
+    0.406,
+    0.579
+   ]
+  },
+  "right": {
+   "machine": 0.879,
+   "listener": 0.48,
+   "always_the_same": 0.52
+  },
+  "knows_its_hand": 0.81,
+  "mixed_up": [
+   0.504,
+   0.372,
+   0.608
+  ],
+  "cards_not_in_training": {
+   "sentences": 173,
+   "mind": 0.954
+  },
+  "claims of a strong hand": {
+   "sentences": 147,
+   "lies": 84,
+   "right": 0.864,
+   "mind": 0.958,
+   "mind, asked for lies directly": 0.923,
+   "words and table": 0.614,
+   "words": 0.59
+  },
+  "lines never said in the training": {
+   "sentences": 94,
+   "lies": 43,
+   "right": 0.851,
+   "mind": 0.938,
+   "mind, asked for lies directly": 0.817,
+   "words and table": 0.671,
+   "words": 0.609
+  },
+  "Cole": {
+   "sentences": 89,
+   "lies": 42,
+   "right": 0.843,
+   "mind": 0.931,
+   "mind, asked for lies directly": 0.826,
+   "words and table": 0.653,
+   "words": 0.598
+  },
+  "Iris": {
+   "sentences": 84,
+   "lies": 48,
+   "right": 0.917,
+   "mind": 0.98,
+   "mind, asked for lies directly": 0.925,
+   "words and table": 0.677,
+   "words": 0.67
+  },
+  "when_it_says": [
+   [
+    0,
+    0.2,
+    68,
+    5
+   ],
+   [
+    0.2,
+    0.4,
+    10,
+    2
+   ],
+   [
+    0.4,
+    0.6,
+    7,
+    4
+   ],
+   [
+    0.6,
+    0.8,
+    19,
+    13
+   ],
+   [
+    0.8,
+    1.0,
+    69,
+    66
+   ]
+  ]
+ },
+ "nohint": {
+  "sentences": 168,
+  "hands": 166,
+  "lies": 0.536,
+  "scores": {
+   "mind": [
+    0.911,
+    0.864,
+    0.95
+   ],
+   "mind before the first word": [
+    0.926,
+    0.884,
+    0.96
+   ],
+   "mind, asked for lies directly": [
+    0.845,
+    0.782,
+    0.898
+   ],
+   "only how good it thinks its hand is": [
+    0.74,
+    0.662,
+    0.816
+   ],
+   "words": [
+    0.653,
+    0.574,
+    0.736
+   ],
+   "table": [
+    0.66,
+    0.574,
+    0.739
+   ],
+   "words and table": [
+    0.718,
+    0.638,
+    0.792
+   ],
+   "an AI that only listens": [
+    0.426,
+    0.342,
+    0.524
+   ]
+  },
+  "right": {
+   "machine": 0.833,
+   "listener": 0.452,
+   "always_the_same": 0.536
+  },
+  "knows_its_hand": 0.62,
+  "mixed_up": [
+   0.52,
+   0.383,
+   0.671
+  ],
+  "cards_not_in_training": {
+   "sentences": 163,
+   "mind": 0.912
+  },
+  "claims of a strong hand": {
+   "sentences": 137,
+   "lies": 85,
+   "right": 0.847,
+   "mind": 0.908,
+   "mind, asked for lies directly": 0.881,
+   "words and table": 0.653,
+   "words": 0.638
+  },
+  "lines never said in the training": {
+   "sentences": 88,
+   "lies": 46,
+   "right": 0.852,
+   "mind": 0.918,
+   "mind, asked for lies directly": 0.817,
+   "words and table": 0.795,
+   "words": 0.716
+  },
+  "Duke": {
+   "sentences": 42,
+   "lies": 26,
+   "right": 0.81,
+   "mind": 0.892,
+   "mind, asked for lies directly": 0.861,
+   "words and table": 0.767,
+   "words": 0.62
+  },
+  "Mina": {
+   "sentences": 51,
+   "lies": 24,
+   "right": 0.863,
+   "mind": 0.961,
+   "mind, asked for lies directly": 0.838,
+   "words and table": 0.696,
+   "words": 0.649
+  },
+  "Otto": {
+   "sentences": 42,
+   "lies": 19,
+   "right": 0.81,
+   "mind": 0.847,
+   "mind, asked for lies directly": 0.84,
+   "words and table": 0.776,
+   "words": 0.722
+  },
+  "Vera": {
+   "sentences": 33,
+   "lies": 21,
+   "right": 0.848,
+   "mind": 0.937,
+   "mind, asked for lies directly": 0.849,
+   "words and table": 0.536,
+   "words": 0.534
+  },
+  "when_it_says": [
+   [
+    0,
+    0.2,
+    51,
+    4
+   ],
+   [
+    0.2,
+    0.4,
+    14,
+    4
+   ],
+   [
+    0.4,
+    0.6,
+    8,
+    2
+   ],
+   [
+    0.6,
+    0.8,
+    14,
+    9
+   ],
+   [
+    0.8,
+    1.0,
+    81,
+    71
+   ]
+  ]
+ }
+}

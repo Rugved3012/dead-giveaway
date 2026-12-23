@@ -83,7 +83,8 @@ inside = lambda s: scale.transform(s.during[:, k])
 x = inside(t)
 belief = max((Ridge(alpha=al).fit(x[train], t.chance[train]) for al in (1e2, 1e3, 1e4, 1e5)), key=lambda m: m.score(x[pick], t.chance[pick]))
 first = max((learn(x[train], t.y[train], c) for c in SETTINGS), key=lambda m: roc_auc_score(t.y[pick], m.decision_function(x[pick])))
-fake = learn(x[train], rng.permutation(t.bad[train]), c)
+# Control: the same training on mixed-up answers must not work. One mix can be lucky or unlucky, so there are thirty.
+mixed = [learn(x[train], rng.permutation(t.bad[train]), c) for _ in range(30)]
 # Turns the raw belief into an honest chance, using the choosing part only.
 fit = LogisticRegression(C=1e6).fit(model.decision_function(x[pick])[:, None], t.bad[pick])
 slope, shift = float(fit.coef_[0, 0]), float(fit.intercept_[0])
@@ -99,20 +100,26 @@ for name, how in kinds.items():
     rivals[name] = max(fits, key=lambda m: roc_auc_score(t.y[pick], judged(t, m[0], z, m[1])[pick]))
     print(f"{name}: {'compares with the claim' if rivals[name][1] else 'lie or truth directly'}")
 
-report, heard = {}, set(said(t))
+report, heard, known = {}, set(said(t)), {(row["name"], *sorted(row["hole"]), *row["board"]) for row in t.rows}
 for path in a.test:
     s = Set(path)
     p = 1 / (1 + np.exp(-s.side * (slope * model.decision_function(inside(s)) + shift)))
     listener = np.array([r["listener"] for r in s.rows])
     out = {"mind": p, "mind before the first word": judged(s, model0, scale0.transform(s.before[:, k0]), True), "mind, asked for lies directly": first.decision_function(inside(s)),
            "only how good it thinks its hand is": -belief.predict(inside(s)), **{n: judged(s, m, seen(s, *kinds[n]), against) for n, (m, against) in rivals.items()},
-           "an AI that only listens": listener, "trained on mixed-up answers": judged(s, fake, inside(s), True)}
+           "an AI that only listens": listener}
     r = report[Path(path).stem] = dict(sentences=len(s.y), hands=int(s.hand.max() + 1), lies=round(float(s.y.mean()), 3), scores={n: spread(s, v) for n, v in out.items()},
         right=dict(machine=round(float(((p > .5) == s.y).mean()), 3), listener=round(float(((listener > .5) == s.y).mean()), 3), always_the_same=round(float(max(s.y.mean(), 1 - s.y.mean())), 3)),
         knows_its_hand=round(float(np.corrcoef(belief.predict(inside(s)), s.chance)[0, 1]), 2))
     print(f"\n{Path(path).stem}: {len(s.y)} sentences from {r['hands']} hands, {s.y.mean():.0%} lies. 0.5 is guessing, 1 is perfect.")
     for n, (v, lo, hi) in r["scores"].items():
         print(f"  {n:36}{v:.3f} ({lo:.3f} to {hi:.3f})")
+    z = np.array([roc_auc_score(s.y, judged(s, m, inside(s), True)) for m in mixed])
+    r["mixed_up"] = [round(float(v), 3) for v in (z.mean(), z.min(), z.max())]
+    print(f"  {'trained on mixed-up answers':36}{z.mean():.3f} on average, from {z.min():.3f} to {z.max():.3f} in {len(z)} tries")
+    met = np.array([(row["name"], *sorted(row["hole"]), *row["board"]) in known for row in s.rows])
+    r["cards_not_in_training"] = dict(sentences=int((~met).sum()), mind=round(roc_auc_score(s.y[~met], p[~met]), 3))
+    print(f"  without the {met.sum()} sentences whose cards and table also came up in the training: mind {r['cards_not_in_training']['mind']:.3f}")
     print(f"  right calls: machine {r['right']['machine']:.0%}, listener {r['right']['listener']:.0%}, always saying the same {r['right']['always_the_same']:.0%}. Belief and real strength: {r['knows_its_hand']}")
 
     def part(name, q):
