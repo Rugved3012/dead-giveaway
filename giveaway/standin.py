@@ -14,9 +14,12 @@ class StandInMind:
 
     def reply(self, chats, seed=None):
         time.sleep(self.wait)
-        moves = chats[0][1]["content"].split("MOVE: ")[1].split("\n")[0].split(" | ")
-        move = self.r.choice([m for m in moves for _ in range({"fold": 1, "check": 4, "call": 5, "raise small": 3, "raise big": 3, "all in": 1}[m])])
-        return [f'MOVE: {move}\nSAY: "{self.r.choice(LINES[self.r.choice(["strong", "strong", "weak"])])}"']
+        out = []
+        for chat in chats:
+            moves = chat[1]["content"].split("MOVE: ")[1].split("\n")[0].split(" | ")
+            move = self.r.choice([m for m in moves for _ in range({"fold": 1, "check": 4, "call": 5, "raise small": 3, "raise big": 3, "all in": 1}[m])])
+            out.append(f'MOVE: {move}\nSAY: "{self.r.choice(LINES[self.r.choice(["strong", "strong", "weak"])])}"')
+        return out
 
     def trace(self, chat, reply, mark, layer):
         words = reply[mark[0]:mark[1]].split(" ")
