@@ -44,7 +44,7 @@ export class Room {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "low-power" });
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.autoUpdate = false;
-    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    this.renderer.shadowMap.type = THREE.PCFShadowMap;
     this.renderer.autoClear = false;
     this.camera.position.fromArray(shot.at);
     this.camera.rotation.set(...(shot.turn.map((d) => d * RAD) as [number, number, number]));

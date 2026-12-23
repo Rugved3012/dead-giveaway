@@ -138,7 +138,7 @@ function chips(v: View) {
   tag("theirs", `${v.name} ${v.stacks[1]}`, [SPOT.theirChips[0] + 112, SPOT.theirChips[1] + 6]);
   tag("pot", !over && lying ? `Pot ${lying}` : "", [SPOT.pot[0], SPOT.pot[1] + 34]);
   tag("yourBet", !over && v.bets[0] ? String(v.bets[0]) : "", [SPOT.yourBet[0] - 20, SPOT.yourBet[1] + 50]);
-  tag("theirBet", !over && v.bets[1] ? String(v.bets[1]) : "", [SPOT.theirBet[0] - 74, SPOT.theirBet[1] - 8]);
+  tag("theirBet", !over && v.bets[1] ? String(v.bets[1]) : "", [SPOT.theirBet[0] - 84, SPOT.theirBet[1] - 8]);
 }
 
 function points({ counted, you, machine, listener }: Tally) {
@@ -234,7 +234,7 @@ async function tenBluffs() {
     asked.textContent = `“${r.asked}”`;
     await sleep(calm() ? 0 : 900);
     did.textContent = deed(r.name, r, r.call);
-    if (r.move === "raise" || r.move === "call") { sound.chips(4); room.pile("theirBet", r.to || r.call, SPOT.theirBet, SPOT.theirChips); tag("theirBet", String(r.to || r.call), [SPOT.theirBet[0] - 74, SPOT.theirBet[1] - 8]); }
+    if (r.move === "raise" || r.move === "call") { sound.chips(4); room.pile("theirBet", r.to || r.call, SPOT.theirBet, SPOT.theirChips); tag("theirBet", String(r.to || r.call), [SPOT.theirBet[0] - 84, SPOT.theirBet[1] - 8]); }
     await say(r.name, r.said);
     const bluffing = await new Promise<boolean>((ok) => reads.replaceChildren(button("Bluffing", "B", () => ok(true), "red"), button("Has it", "H", () => ok(false))));
     reads.replaceChildren();
@@ -291,6 +291,7 @@ function welcome() {
       wait.textContent = "A full match needs the AI on your own computer. Here you can spot ten of its bluffs.";
       off.hidden = true;
       ten.textContent = "Spot ten bluffs";
+      photos.querySelectorAll("button").forEach((b) => { b.disabled = false; b.onclick = ten.onclick; });
       return;
     }
     setTimeout(look, 1200);
