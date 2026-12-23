@@ -41,6 +41,7 @@ try {
       pressed = Date.now(); await wait(350);
     }
     ok(`${ended} hands and ${reads} reads with the keyboard`, reads > 0, `waits: half under ${(waits.sort((a, b) => a - b)[waits.length >> 1] / 1000).toFixed(1)} s, longest ${(longest / 1000).toFixed(1)} s (${before})`);
+    console.log("     the AI thought for", (await e.js(`return performance.getEntriesByType("resource").filter(r=>r.name.endsWith("/api/turn")).map(r=>(r.duration/1000).toFixed(1)).join(" ")`)), "seconds");
     ok("the score counts", /Right reads/.test(await text(".score")), (await text(".score")).replace(/\s+/g, " "));
   }
   if (part === "ten") {

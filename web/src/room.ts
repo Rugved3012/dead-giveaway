@@ -258,6 +258,9 @@ export class Room {
 
   size(w: number, h: number) { this.renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); this.renderer.setSize(w, h, false); }
 
+  /** Nothing but breath and lamp light moves, so a few pictures a second are enough. */
+  get quiet() { return !this.moves.length && !this.talking && this.settle <= 0 && this.clock / 1000 < this.nextBlink; }
+
   private things = 0;
   private settle = 0;
   private inked = -1;

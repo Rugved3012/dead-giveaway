@@ -320,12 +320,14 @@ fit();
 welcome();
 let last = performance.now();
 const loop = (now: number) => {
+  requestAnimationFrame(loop);
+  // The film grain changes 18 times a second. While nothing else moves, drawing more often would only slow the AI down.
+  if (room.quiet && !paper.strip.running && !closeup.open && now - last < 1000 / 18 - 4) return;
   const dt = Math.min(0.1, (now - last) / 1000);
   last = now;
   if (paper.strip.running) { paper.strip.tick(dt); paper.draw(); }
   closeup.frame();
   if (!closeup.open) room.frame(dt, paper);
-  requestAnimationFrame(loop);
 };
 requestAnimationFrame(loop);
 if (import.meta.env.DEV) Object.assign(window, { game: { room, paper, closeup, get view() { return current; } } });
