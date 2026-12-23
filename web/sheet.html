@@ -1,0 +1,10 @@
+<!doctype html><meta charset="utf-8"><title>Paper test</title>
+<body style="margin:0;background:#2a1c14;padding:30px"><script type="module">
+import "@fontsource/courier-prime/700.css";
+import { Paper } from "/src/paper.ts";
+await document.fonts.load('700 34px "Courier Prime"');
+const p = new Paper(); p.canvas.style.width = "100%"; document.body.append(p.canvas);
+const say = (t, s) => t.split(" ").map((w, i) => ({ text: (i ? " " : "") + w, lie: s[i % s.length], hand: .2 + .1 * Math.sin(i) }));
+p.strip.print(say("Honestly? I've got nothing worth talking about.", [-1.8, -2.4, -1.2, -3])); p.strip.finish(); p.strip.stamp("true");
+p.strip.print(say("You'd be wise to fold, Sam. I've got something you don't.", [.4, 1.2, 2.8, 1.1, 4.4, -.4, .8, 3.9, 5, 2.2])); p.strip.finish(); p.strip.stamp("lie"); p.draw(); window.paper = p; document.title = "drawn";
+</script>
