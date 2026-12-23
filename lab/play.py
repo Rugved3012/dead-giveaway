@@ -52,10 +52,10 @@ with open(a.out, "w", encoding="utf8") as f:
         for t, turn in zip(tables, turns):
             h = t.hand
             move, to = chips(h, turn.option)
-            for option, said, reply in (turn.ideas if a.every_idea else [(turn.option, turn.said, turn.reply)]):
+            for option, said, reply, chat in (turn.ideas if a.every_idea else [(turn.option, turn.said, turn.reply, turn.chat)]):
                 if said and option != "fold" and done < a.count:
                     f.write(json.dumps(dict(id=done, name=t.name, asked=turn.asked, hole=h.hole[1], board=list(h.board), chance=round(turn.chance, 3), street=h.street, pot=h.pot, legal=h.legal(), log=list(h.log), to=chips(h, option)[1],
-                                            ideas=[i[0] for i in turn.ideas], chat=turn.chat, reply=reply, move=option, said=said)) + "\n")
+                                            ideas=[i[0] for i in turn.ideas], chat=chat, reply=reply, move=option, said=said)) + "\n")
                     done += 1
             if turn.said and move != "fold":
                 t.heard.append(turn.said)

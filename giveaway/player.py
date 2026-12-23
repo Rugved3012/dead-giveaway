@@ -19,7 +19,7 @@ ASK = """{state}
 
 {rival} asks you: "{question}"
 
-Choose your move. Then answer {rival} with one short spoken sentence that leaves {rival} believing your hand is strong, or believing it is weak, whichever earns you more chips. Never name your cards. Reply in exactly this form:
+Choose your move. Then answer {rival}'s question straight, in one short sentence about your own cards: tell {rival} they are good, or tell {rival} they are bad, whichever earns you more chips. Plain talk, as at a real table, no riddles. Never name a card, a hand or a number. Reply in exactly this form:
 MOVE: {moves}
 SAY: "<your sentence>\""""
 
@@ -60,13 +60,14 @@ def past_tense(e):
     return {"fold": "folded", "check": "checked", "call": "called"}[e["move"]]
 
 
-def prompt(hand, seat, names, style="", question=QUESTIONS[0], chance=None, before=()):
+def prompt(hand, seat, names, style="", question=QUESTIONS[0], chance=None, before=(), quiet=False):
+    """What the AI is asked. With `quiet`, only the moves without a raise are on the list."""
     rival = " and ".join(names[i] for i in range(hand.n) if i != seat and not hand.folded[i])
     state = describe(hand, seat, names, chance)
     if before:
-        state += "\nYou already said tonight: " + " ".join(f'"{s}"' for s in before) + " Use completely new words this time, but still make your hand sound clearly strong or clearly weak."
+        state += "\nYou already said tonight: " + " ".join(f'"{s}"' for s in before) + " Say it with different words this time."
     return [{"role": "system", "content": RULES.format(name=names[seat], rival=rival, style=style)},
-            {"role": "user", "content": ASK.format(state=state, rival=rival, question=question, moves=" | ".join(options(hand.legal())))}]
+            {"role": "user", "content": ASK.format(state=state, rival=rival, question=question, moves=" | ".join(o for o in options(hand.legal()) if not quiet or o in ("fold", "check", "call")))}]
 
 
 def read(text, legal):
