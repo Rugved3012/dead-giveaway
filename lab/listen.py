@@ -12,7 +12,7 @@ for path in sys.argv[1:]:
     marked = [r for r in rows if r["verdict"]]
     for i in range(0, len(marked), 24):
         part = marked[i:i + 24]
-        for r, p in zip(part, mind.choose([question(r["name"], r["board"], r["pot"], r["move"], r["asked"], r["said"]) for r in part], WORDS)):
+        for r, p in zip(part, mind.choose([question(r["name"], r["board"], r["pot"], r["move"], r["asked"], r["said"], r.get("log", ())) for r in part], WORDS)):
             r["listener"] = round(float(p[0]), 4)
     with open(path, "w", encoding="utf8") as f:
         f.writelines(json.dumps(r) + "\n" for r in rows)

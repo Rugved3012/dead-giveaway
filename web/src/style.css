@@ -12,7 +12,7 @@ button { cursor: pointer; }
 
 /* Buttons are small paper tickets, like the ones a cashier slides over. */
 .reads button, .moves button, .news button, .closeup .plain, .ticket { display: inline-flex; align-items: baseline; gap: .55em; padding: .5em .85em .42em; border: 0; border-radius: 3px; background: var(--chart); color: #221a12; font-weight: 700; box-shadow: 0 2px 7px #000a; white-space: nowrap; transition: transform .12s; }
-.reads button:hover, .moves button:hover, .news button:hover, .closeup .plain:hover { transform: translateY(-2px); }
+.reads button:hover, .moves button:hover, .news button:hover, .closeup .plain:hover, .ticket:hover { transform: translateY(-2px); }
 .reads button:active, .moves button:active, .news button:active { transform: translateY(1px); }
 .reads .red { background: var(--stamp); color: #fff4e4; }
 kbd { font: 400 .74em var(--type); opacity: .62; }

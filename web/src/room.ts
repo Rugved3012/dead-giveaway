@@ -11,7 +11,7 @@ export const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches
 /** Where things are, in pixels of the picture. The table surface does the rest. */
 export const SPOT = {
   board: [521, 598, 677, 755, 833].map((x) => [x + (x - 677) * 0.7, 560] as const),
-  theirs: [[772, 464], [838, 464]], theirChips: [1060, 472], yourChips: [556, 742], theirBet: [600, 470], yourBet: [716, 668], pot: [228, 590], deck: [1120, 470],
+  theirs: [[772, 464], [838, 464]], theirChips: [1060, 472], yourChips: [556, 742], theirBet: [600, 470], yourBet: [760, 662], pot: [228, 590], deck: [1120, 470],
 } as const;
 /** Which part of the strip the small paper shows: the pens write at three quarters of it. */
 const SEEN = [PAPER.pen / PAPER.width - 0.45, 0.6];
@@ -43,6 +43,7 @@ export class Room {
   constructor(readonly canvas: HTMLCanvasElement) {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "low-power" });
     this.renderer.shadowMap.enabled = true;
+    this.renderer.shadowMap.autoUpdate = false;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.renderer.autoClear = false;
     this.camera.position.fromArray(shot.at);
@@ -257,6 +258,9 @@ export class Room {
 
   size(w: number, h: number) { this.renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); this.renderer.setSize(w, h, false); }
 
+  private things = 0;
+  private settle = 0;
+  private inked = -1;
   frame(dt: number, paper?: Paper) {
     this.clock += dt * 1000;
     const u = this.wall.uniforms, t = this.clock / 1000;
@@ -274,7 +278,12 @@ export class Room {
       const wide = this.talking ? Math.max(0, Math.sin(t * 17) * 0.55 + Math.sin(t * 10.3 + 1) * 0.5) : 0;
       u.open.value += (Math.min(1, wide) - u.open.value) * Math.min(1, dt * 26);
     }
-    if (paper && this.sheet) { this.ink!.needsUpdate = true; this.pens(paper); }
+    if (paper && this.sheet && paper.drawn !== this.inked) { this.inked = paper.drawn; this.ink!.needsUpdate = true; this.pens(paper); }
+    // Shadows only change while a card or a chip moves, or right after one was put down or taken away.
+    const things = this.scene.children.length;
+    this.renderer.shadowMap.needsUpdate = this.moves.length > 0 || things !== this.things || this.settle > 0;
+    this.settle = this.moves.length || things !== this.things ? 3 : this.settle - 1;
+    this.things = things;
     this.renderer.clear();
     this.renderer.render(this.scene, this.camera);
   }

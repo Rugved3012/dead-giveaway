@@ -51,8 +51,10 @@ def choose(hand, seat, ideas, chance, rng, nerve=0.24):
     return rng.choices(ideas, [math.exp((v - best) / heat) for v in values])[0]
 
 
-def decide(mind, spots, rng, ideas=4, trials=400):
-    """Decisions for many tables at once. A spot is (hand, seat, names, style, question or None)."""
+def decide(mind, spots, rng, ideas=4, trials=400, heard=()):
+    """Decisions for many tables at once. A spot is (hand, seat, names, style, question or None).
+
+    Sentences in `heard` were already said, so they are only used when there is nothing else to say."""
     turns = []
     for hand, seat, names, style, asked in spots:
         chance, asked = equity(hand.hole[seat], hand.board, 1, trials, rng), asked or rng.choice(QUESTIONS)
@@ -68,7 +70,8 @@ def decide(mind, spots, rng, ideas=4, trials=400):
                 turns[i].ideas.append((option, said, reply))
     for t, (hand, seat, *_) in zip(turns, spots):
         if t.ideas:
-            t.option, t.said, t.reply = choose(hand, seat, t.ideas, t.chance, rng)
+            fresh = [i for i in t.ideas if i[1] not in heard]
+            t.option, t.said, t.reply = choose(hand, seat, fresh or t.ideas, t.chance, rng)
         else:
             t.option = "check" if hand.legal()["check"] else "fold"  # it lost its tongue
     return turns

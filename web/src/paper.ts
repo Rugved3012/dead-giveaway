@@ -14,6 +14,8 @@ export class Paper {
   readonly strip: Strip;
   /** How far the player has pulled the paper back to read older parts. */
   back = 0;
+  /** Counts the drawings, so the room knows when the ink has changed. */
+  drawn = 0;
   private g: CanvasRenderingContext2D;
   private page: CanvasRenderingContext2D;
   private grain: HTMLCanvasElement;
@@ -34,6 +36,7 @@ export class Paper {
   tip(pen: number) { return LANE[pen].y - this.strip.pens[pen].y * LANE[pen].tall; }
 
   draw() {
+    this.drawn++;
     const { g, strip } = this, left = strip.length - this.back - PAPER.pen, seen = (x: number) => x > left - 900 && x < left + PAPER.width + 200;
     const shift = -(((left % this.grain.width) + this.grain.width) % this.grain.width);
     g.clearRect(0, 0, PAPER.width, PAPER.height);

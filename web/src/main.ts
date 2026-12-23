@@ -89,7 +89,7 @@ async function show(v: View, spoken = false) {
     [0, 0.13, 0.26, 0.4].forEach((t) => sound.card(t));
   }
   if (!over || v.showdown) room.board(v.board);
-  room.yours(v.folded[0] && over && !v.showdown ? v.yours : v.yours);
+  room.yours(v.yours);
   room.theirs(true, over ? v.theirs : undefined);
   chips(v);
   if (before && !fresh && v.board.length > before.board.length) for (let i = before.board.length; i < v.board.length; i++) sound.card(i * 0.13);
@@ -137,7 +137,7 @@ function chips(v: View) {
   tag("yours", `You ${v.stacks[0]}`, [SPOT.yourChips[0] - 2, SPOT.yourChips[1] + 62]);
   tag("theirs", `${v.name} ${v.stacks[1]}`, [SPOT.theirChips[0] + 112, SPOT.theirChips[1] + 6]);
   tag("pot", !over && lying ? `Pot ${lying}` : "", [SPOT.pot[0], SPOT.pot[1] + 34]);
-  tag("yourBet", !over && v.bets[0] ? String(v.bets[0]) : "", [SPOT.yourBet[0] + 70, SPOT.yourBet[1] - 8]);
+  tag("yourBet", !over && v.bets[0] ? String(v.bets[0]) : "", [SPOT.yourBet[0] - 20, SPOT.yourBet[1] + 50]);
   tag("theirBet", !over && v.bets[1] ? String(v.bets[1]) : "", [SPOT.theirBet[0] - 74, SPOT.theirBet[1] - 8]);
 }
 
@@ -231,7 +231,7 @@ async function tenBluffs() {
     tag("yours", `${i + 1} of ${rounds.length}`, [208, 800]);
     asked.textContent = `“${r.asked}”`;
     await sleep(calm() ? 0 : 900);
-    did.textContent = deed(r.name, { move: r.move, to: r.to }, r.call);
+    did.textContent = deed(r.name, r, r.call);
     if (r.move === "raise" || r.move === "call") { sound.chips(4); room.pile("theirBet", r.to || r.call, SPOT.theirBet, SPOT.theirChips); tag("theirBet", String(r.to || r.call), [SPOT.theirBet[0] - 74, SPOT.theirBet[1] - 8]); }
     await say(r.name, r.said);
     const bluffing = await new Promise<boolean>((ok) => reads.replaceChildren(button("Bluffing", "B", () => ok(true), "red"), button("Has it", "H", () => ok(false))));

@@ -1,0 +1,64 @@
+"""Records what the AI says in real matches, decided the same way as in the game (four ideas, one picked).
+
+These hands are never used to train the lie detector. They are the fairest test of it, and they fill the "ten bluffs" mode.
+Run: python -m lab.play --count 900 --out data/play.jsonl
+"""
+import argparse, json, random, time
+
+from giveaway.brain import decide
+from giveaway.deal import simple_move
+from giveaway.mind import Mind
+from giveaway.people import PEOPLE
+from giveaway.player import chips
+from giveaway.poker import Hand
+
+a = argparse.ArgumentParser()
+a.add_argument("--count", type=int, default=900), a.add_argument("--out", default="data/play.jsonl"), a.add_argument("--seed", type=int, default=77), a.add_argument("--tables", type=int, default=6)
+a = a.parse_args()
+rng, mind, start, done, folds = random.Random(a.seed), Mind(), time.time(), 0, 0
+
+
+class Table:
+    """One endless match against a simple rival. Stacks start again when somebody is broke."""
+
+    def __init__(self):
+        self.name, self.heard, self.button, self.stacks = rng.choice(list(PEOPLE)), set(), rng.randrange(2), [1000, 1000]
+        self.deal()
+
+    def deal(self):
+        self.hand = Hand(self.stacks, self.button, rng.choice(((5, 10), (10, 20))), rng)
+
+    def wait(self):
+        """Plays on until the AI has to decide."""
+        while self.hand.done or self.hand.to_act == 0:
+            if self.hand.done:
+                self.stacks, self.button = list(self.hand.stacks), 1 - self.button
+                if min(self.stacks) < 200:
+                    self.__init__()
+                else:
+                    self.deal()
+            else:
+                self.hand.act(*simple_move(self.hand, rng))
+
+
+tables = [Table() for _ in range(a.tables)]
+with open(a.out, "w", encoding="utf8") as f:
+    while done < a.count:
+        for t in tables:
+            t.wait()
+        # Lines already said at any of the tables are avoided, so the recordings do not repeat themselves.
+        turns = decide(mind, [(t.hand, 1, ["Sam", t.name], PEOPLE[t.name], None) for t in tables], rng, heard=set().union(*(t.heard for t in tables)))
+        for t, turn in zip(tables, turns):
+            h = t.hand
+            move, to = chips(h, turn.option)
+            if turn.said and move != "fold" and done < a.count:
+                f.write(json.dumps(dict(id=done, name=t.name, asked=turn.asked, hole=h.hole[1], board=list(h.board), chance=round(turn.chance, 3), street=h.street, pot=h.pot, legal=h.legal(), log=list(h.log), to=to,
+                                        ideas=[i[0] for i in turn.ideas], chat=turn.chat, reply=turn.reply, move=turn.option, said=turn.said)) + "\n")
+                done += 1
+                t.heard.add(turn.said)
+            folds += move == "fold"
+            h.act(move, to)
+        f.flush()
+        if done % 60 < a.tables:
+            print(f"{done} kept, {folds} folds, {time.time() - start:.0f} s", flush=True)
+print(f"finished: {done} kept, {folds} folds, {time.time() - start:.0f} s")

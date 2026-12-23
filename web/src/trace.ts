@@ -5,7 +5,7 @@ export interface Point { x: number; y: number }
 export interface Printed { x: number; text: string; lie: number }
 export interface Stamp { x: number; kind: "lie" | "true" | "neither" }
 
-const SPEED = 230; // how fast the paper runs, per second
+const SPEED = 300; // how fast the paper runs, per second
 const STEP = 1 / 240; // the pens are moved in small equal steps, so a slow computer draws the same line
 
 /** A pen on an arm: it is pulled to where the signal is, overshoots a little, and settles. */

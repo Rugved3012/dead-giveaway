@@ -5,9 +5,10 @@ Phases: "you" bet, "ai" has to act, "read" is your guess about what it just said
 import random
 
 from . import listener
+from .brain import decide
 from .people import PEOPLE
-from .player import QUESTIONS, chips, prompt, read
-from .poker import Hand, NAMES, STREETS, equity, rank
+from .player import chips
+from .poker import Hand, NAMES, STREETS, rank
 from .truth import CLAIMS, claim_question, verdict
 
 STACK, BLINDS = 1000, ((5, 10), (10, 20), (20, 40), (40, 80))
@@ -42,22 +43,14 @@ class Game:
     def ai_turn(self, asked=None):
         """The AI looks at its cards, chooses a move and answers your question."""
         self._must("ai")
-        asked = asked or self.rng.choice(QUESTIONS)
-        hand, chance = self.hand, equity(self.hand.hole[1], self.hand.board, 1, 400, self.rng)
-        chat = prompt(hand, 1, ["Sam", self.name], PEOPLE[self.name], asked, chance)
-        for _ in range(4):
-            reply = self.mind.reply([chat], seed=self.rng.randrange(2**31))[0]
-            option, said = read(reply, hand.legal())
-            if option and said:
-                break
-        else:
-            option, said, reply = ("check" if hand.legal()["check"] else "fold"), "", ""
-        move, to = chips(hand, option)
+        hand, heard = self.hand, {r["said"] for r in self.reads}
+        t = decide(self.mind, [(hand, 1, ["Sam", self.name], PEOPLE[self.name], asked)], self.rng, heard=heard)[0]
+        move, to = chips(hand, t.option)
         pays = hand.legal()["call"] if move == "call" else to - hand.bets[1] if move == "raise" else 0
-        self.pending = dict(move=move, to=to, pays=pays, asked=asked, said=said, all_in=pays >= hand.stacks[1] > 0)
-        if said:
-            self._mark(chat, reply, said, option, asked, chance)
-        self.phase = "read" if said and move != "fold" else "ai"
+        self.pending = dict(move=move, to=to, pays=pays, asked=t.asked, said=t.said, all_in=pays >= hand.stacks[1] > 0)
+        if t.said:
+            self._mark(t.chat, t.reply, t.said, t.option, t.asked, t.chance)
+        self.phase = "read" if t.said and move != "fold" else "ai"
         if self.phase == "ai":
             self._apply()
 
@@ -78,7 +71,7 @@ class Game:
         pieces, states = self.mind.trace(chat, reply, (a, a + len(said)), self.detector.layer)
         marks, hands = self.detector.score(states), self.detector.hand(states)
         claim = CLAIMS[int(self.mind.choose([claim_question(asked, said)], CLAIMS)[0].argmax())]
-        heard = self.mind.choose([listener.question(self.name, self.hand.board, self.hand.pot, option, asked, said)], listener.WORDS)[0]
+        heard = self.mind.choose([listener.question(self.name, self.hand.board, self.hand.pot, option, asked, said, self.hand.log)], listener.WORDS)[0]
         self.reads.append(dict(
             hand=self.count, street=STREETS[self.hand.street], said=said, asked=asked, move=option, chance=round(chance, 3), claim=claim,
             truth=verdict(claim, chance), you=None, listener=bool(heard[0] > 0.5), machine=bool(self.detector.chance(marks.mean()) > 0.5),

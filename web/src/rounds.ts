@@ -3,7 +3,7 @@ import type { Read } from "./api.ts";
 
 /** One recorded moment. Nothing in it was used to train the lie detector. */
 export interface Round {
-  name: string; hole: [string, string]; board: string[]; pot: number; call: number; move: string; to: number;
+  name: string; hole: [string, string]; board: string[]; pot: number; call: number; move: string; to: number; all_in?: boolean;
   asked: string; said: string; claim: string; chance: number; truth: "lie" | "truth"; listener: boolean;
   words: [string, number, number][]; lie: number;
 }
