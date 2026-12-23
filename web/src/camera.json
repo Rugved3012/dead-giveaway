@@ -1,0 +1,5 @@
+{
+  "about": "Camera of the room picture, solved from the five table cards (63 x 88 mm) in art/concept/table.png. Largest miss 3.5 px. Lengths in mm, angles in degrees, turned in the order x, y, z.",
+  "width": 1664, "height": 936, "fov": 29.3,
+  "at": [0, 643, 1170], "turn": [-36.386, -1.131, 1.029]
+}
