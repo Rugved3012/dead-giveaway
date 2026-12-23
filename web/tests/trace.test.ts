@@ -25,3 +25,7 @@ test("pens never leave the paper, whatever the score", () => {
   for (const p of s.lines[0]) expect(Math.abs(p.y)).toBeLessThan(1.4);
   const pen = new Pen(); for (let i = 0; i < 5000; i++) pen.move(1, 1 / 240); expect(pen.y).toBeCloseTo(1, 3);
 });
+test("the ink shows the verdict so far, and the last word shows the final one", () => {
+  const s = new Strip(wide); s.print([{ text: "I", lie: 6 }, { text: " fold", lie: -2 }, { text: " never", lie: -10 }]);
+  expect(s.words.map((w) => w.lie)).toEqual([6, 2, -2]);
+});

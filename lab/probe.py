@@ -100,6 +100,7 @@ for name, how in kinds.items():
     rivals[name] = max(fits, key=lambda m: roc_auc_score(t.y[pick], judged(t, m[0], z, m[1])[pick]))
     print(f"{name}: {'compares with the claim' if rivals[name][1] else 'lie or truth directly'}")
 
+doubted = set(json.loads(Path("lab/unclear.json").read_text(encoding="utf8")))
 report, heard, known = {}, set(said(t)), {(row["name"], *sorted(row["hole"]), *row["board"]) for row in t.rows}
 for path in a.test:
     s = Set(path)
@@ -132,6 +133,9 @@ for path in a.test:
 
     for w in ("strong", "weak"):
         part(f"claims of a {w} hand", np.array([row["claim"] == w for row in s.rows]))
+    if path == a.test[0]:
+        # lab/unclear.json: exam lines where a second reader, who saw neither the cards nor any answer, did not find the claim the judge found.
+        part("claims a second reader confirmed", np.array([text.strip() not in doubted for text in said(s)]))
     part("lines never said in the training", np.array([text not in heard for text in said(s)]))
     for name in sorted({row["name"] for row in s.rows}):
         part(name, np.array([row["name"] == name for row in s.rows]))

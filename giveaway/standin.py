@@ -23,8 +23,8 @@ class StandInMind:
 
     def trace(self, chat, reply, mark, layer):
         words = reply[mark[0]:mark[1]].split(" ")
-        base = self.r.choice((-1.6, 1.8))
-        return [(" " if i else "") + w for i, w in enumerate(words)], np.array([[base + self.r.gauss(0, 1.2)] for _ in words])
+        base = self.r.choice((-5, 5.5))
+        return [(" " if i else "") + w for i, w in enumerate(words)], np.array([[base + self.r.gauss(0, 6)] for _ in words])
 
     def choose(self, chats, words):
         if words[0] == "strong":

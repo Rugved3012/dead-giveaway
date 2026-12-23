@@ -72,6 +72,15 @@
    "words and table": 0.699,
    "words": 0.698
   },
+  "claims a second reader confirmed": {
+   "sentences": 240,
+   "lies": 115,
+   "right": 0.912,
+   "mind": 0.975,
+   "mind, asked for lies directly": 0.951,
+   "words and table": 0.713,
+   "words": 0.697
+  },
   "lines never said in the training": {
    "sentences": 142,
    "lies": 67,

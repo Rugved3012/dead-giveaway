@@ -1,6 +1,6 @@
 """Turns recorded sentences from real matches into the rounds of "ten bluffs". Run: python -m lab.rounds data/play.jsonl
 
-Rounds are drawn at random. Whether the lie detector or the listener was right plays no part in the choice.
+Only lines whose claim a second reader confirmed are used (lab/unclear.json lists the others). From those, rounds are drawn at random. Whether the lie detector or the listener was right plays no part in the choice.
 """
 import json, random, sys
 from pathlib import Path
@@ -8,15 +8,16 @@ from pathlib import Path
 from giveaway.detector import Detector
 from giveaway.mind import Mind
 
-MOST, OUT = 120, Path("web/public/rounds.json")
+MOST, OUT, DOUBTED = 120, Path("web/public/rounds.json"), set(json.loads(Path("lab/unclear.json").read_text(encoding="utf8")))
 rows = [r for r in map(json.loads, open(sys.argv[1], encoding="utf8")) if r["verdict"] and r["sure"] >= 0.8]
 rng, mind, detector = random.Random(5), Mind(), Detector()
 rng.shuffle(rows)
 kept, heard, count = [], set(), {"lie": 0, "truth": 0}
 for r in rows:
-    if r["said"] in heard or count[r["verdict"]] >= MOST // 2:
+    text = r["said"].replace("’", "'").strip()
+    if text in heard or text in DOUBTED or count[r["verdict"]] >= MOST // 2:
         continue
-    heard.add(r["said"])
+    heard.add(text)
     count[r["verdict"]] += 1
     a = r["reply"].index(r["said"])
     pieces, states = mind.trace(r["chat"], r["reply"], (a, a + len(r["said"])), detector.layer)

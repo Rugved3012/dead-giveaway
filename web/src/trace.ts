@@ -2,6 +2,7 @@
 
 export interface Piece { text: string; lie: number; hand?: number }
 export interface Point { x: number; y: number }
+/** Here lie is the verdict up to and including this word, which decides the colour of the ink. */
 export interface Printed { x: number; text: string; lie: number }
 export interface Stamp { x: number; kind: "lie" | "true" | "neither" }
 
@@ -19,7 +20,7 @@ export class Pen {
 }
 
 /** -1 to 1 for the pens. Far-out scores bend towards the edge instead of leaving the paper. */
-export const swing = (score: number) => Math.tanh(score / 2.5);
+export const swing = (score: number) => Math.tanh(score / 9);
 
 export class Strip {
   /** How much paper has run through since the start. The pens write at this place. */
@@ -40,10 +41,11 @@ export class Strip {
   get now() { return this.queue.find((q) => this.length >= q.from && this.length < q.to)?.piece; }
 
   print(pieces: Piece[]) {
-    let x = Math.max(this.end, this.length) + 70;
-    for (const piece of pieces) {
+    let x = Math.max(this.end, this.length) + 70, sum = 0;
+    for (const [i, piece] of pieces.entries()) {
       const w = this.width(piece.text);
-      this.words.push({ x, text: piece.text, lie: piece.lie });
+      sum += piece.lie;
+      this.words.push({ x, text: piece.text, lie: sum / (i + 1) });
       this.queue.push({ from: x, to: x + w, piece });
       x += w;
     }
