@@ -1,0 +1,10 @@
+<!doctype html><meta charset="utf-8"><title>Room test</title>
+<body style="margin:0;background:#000;position:relative"><canvas id="c" style="width:100vw;aspect-ratio:16/9;display:block"></canvas><script type="module">
+import "@fontsource/courier-prime/700.css";
+import { Paper } from "/src/paper.ts"; import { Room, SPOT } from "/src/room.ts";
+await document.fonts.load('700 34px "Courier Prime"');
+const r = new Room(document.getElementById("c")), p = new Paper(); await r.load(["Vera"]); r.paper(p); r.size(innerWidth, innerWidth * 9 / 16); r.seat("Vera");
+r.board(["3c", "2h", "As", "4d", "2c"]); r.yours(["Ah", "Kd"]); r.theirs(true); r.pile("theirChips", 860, SPOT.theirChips); r.pile("yourChips", 900, SPOT.yourChips); r.pile("pot", 240, SPOT.pot); r.pile("yourBet", 60, SPOT.yourBet); r.pile("theirBet", 60, SPOT.theirBet);
+p.strip.print("You'd be wise to fold, Sam. I've got something you don't.".split(" ").map((t, i) => ({ text: (i ? " " : "") + t, lie: [.4, 1.2, 2.8, 1.1, 4.4, -.4, .8, 3.9, 5, 2.2][i % 10], hand: .2 }))); p.strip.finish(); p.draw();
+for (let i = 0; i < 30; i++) r.frame(.1, p); window.room = r; window.paper = p; window.SPOT = SPOT; document.title = "ready";
+</script>
