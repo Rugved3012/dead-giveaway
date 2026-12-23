@@ -9,7 +9,7 @@ from pathlib import Path
 import numpy as np
 from scipy.sparse import csr_matrix, hstack
 from sklearn.feature_extraction.text import TfidfVectorizer
-from sklearn.linear_model import LogisticRegression
+from sklearn.linear_model import LogisticRegression, Ridge
 from sklearn.metrics import roc_auc_score
 from sklearn.preprocessing import StandardScaler
 
@@ -68,6 +68,15 @@ for name, how in kinds.items():
     x = seen(rows, *how)
     fits = [LogisticRegression(C=c, max_iter=3000, class_weight="balanced").fit(x[train], y[train]) for c in (.03, .1, .3, 1, 3, 10)]
     rivals[name] = max(fits, key=lambda m: roc_auc_score(y[pick], m.decision_function(x[pick])))
+# The second pen: how good the AI itself thinks its hand is, read from the same place.
+x = scale.transform(z[part][:, k].astype(np.float32))
+held = np.array([r["chance"] for r in rows])
+belief = max((Ridge(alpha=al).fit(x[train], held[train]) for al in (1e2, 1e3, 1e4, 1e5)), key=lambda m: m.score(x[pick], held[pick]))
+print(f"it knows its hand: prediction and real strength go together {np.corrcoef(belief.predict(x[test]), held[test])[0, 1]:.2f} (1 is perfect)")
+# Turn the raw score into an honest chance, using the 'choose' part only.
+raw = lambda at: model.decision_function(x[at])
+fit = LogisticRegression(C=1e6).fit(raw(pick)[:, None], y[pick])
+slope, shift = float(fit.coef_[0, 0]), float(fit.intercept_[0])
 fake = LogisticRegression(C=c, max_iter=2000, class_weight="balanced").fit(scale.transform(z[part][train, k].astype(np.float32)), rng.permutation(y[train]))
 
 
@@ -78,6 +87,11 @@ def report(title, rows, y, z, at):
     for n, m in rivals.items():
         print(f"  {n:24}{spread(y[at], m.decision_function(seen([rows[i] for i in at], *kinds[n])))}")
     print(f"  {'trained on mixed-up':24}{spread(y[at], fake.decision_function(scale.transform(z[part][at, k].astype(np.float32))))}")
+    print(f"  {'only its hand belief':24}{spread(y[at], -belief.predict(scale.transform(z[part][at, k].astype(np.float32))))}")
+    if all("listener" in rows[i] for i in at):
+        print(f"  {'an AI that only listens':24}{spread(y[at], np.array([rows[i]['listener'] for i in at]))}")
+    p = 1 / (1 + np.exp(-(slope * s + shift)))
+    print(f"  right calls by the machine: {((p > .5) == y[at]).mean():.0%}, always saying the same: {max(y[at].mean(), 1 - y[at].mean()):.0%}")
     for w in ("strong", "weak"):
         q = claim == w
         if min(y[at][q].sum(), (~y[at][q]).sum()) >= 10:
@@ -89,4 +103,4 @@ for extra in sys.argv[2:]:
     r2, y2, z2 = load(extra)
     report(Path(extra).stem.capitalize(), r2, y2, z2, np.arange(len(y2)))
 Path("models").mkdir(exist_ok=True)
-np.savez("models/detector.npz", part=part, layer=layer, mean=scale.mean_, scale=scale.scale_, weight=model.coef_[0], bias=model.intercept_[0])
+np.savez("models/detector.npz", part=part, layer=layer, mean=scale.mean_, scale=scale.scale_, weight=model.coef_[0], bias=model.intercept_[0], slope=slope, shift=shift, hand_weight=belief.coef_, hand_bias=belief.intercept_)
