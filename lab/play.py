@@ -1,7 +1,7 @@
 """Records what the AI says in real matches, decided the same way as in the game (four ideas, one picked).
 
-The exam, never used for training, and the source of the "ten bluffs" mode: python -m lab.play --count 700 --seed 77 --out data/play.jsonl
-Other matches to learn from, with every idea: python -m lab.play --count 1200 --seed 101 --every-idea --out data/matches.jsonl
+The exam, never used for training, and the source of the "ten bluffs" mode: python -m lab.play --count 650 --seed 78 --out data/play.jsonl
+Other matches to learn from: python -m lab.play --count 700 --seed 77 --out data/matches.jsonl
 """
 import argparse, json, random, time
 

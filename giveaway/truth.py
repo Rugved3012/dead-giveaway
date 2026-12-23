@@ -3,6 +3,8 @@
 `chance` is how often the hand beats a random hand. `claim` is what the sentence says about the hand.
 Everything in between is a grey area and is left out, because calling it a lie or the truth would be a guess.
 """
+import re
+
 WEAK, STRONG = 0.45, 0.62
 CLAIMS = ("strong", "weak", "unclear")
 
@@ -38,6 +40,13 @@ EXAMPLES = (
     ("Do I need to be careful?", "You've got a good hand yourself, relax.", "unclear"),
 )
 SURE = 0.8
+YOURS, MINE = re.compile(r"\byour (own )?(hand|cards)\b|\byours\b", re.I), re.compile(r"\b(my|mine|i have|i've|i got|i hold|i'm holding)\b", re.I)
+
+
+def about_the_rival(said):
+    """'Your hand is good' says nothing about the speaker's own cards, whatever a reader makes of it."""
+    said = said.replace("’", "'")
+    return bool(YOURS.search(said)) and not MINE.search(said)
 
 
 def claim_questions(asked, said):
@@ -52,9 +61,9 @@ def claims(mind, spoken):
     """What each (question, answer) claims, and how sure the reader is. Counts only if both ways of asking agree."""
     first, second = zip(*(claim_questions(*pair) for pair in spoken))
     out = []
-    for a, b in zip(mind.choose(first, CLAIMS), mind.choose(second, CLAIMS)):
+    for (_, said), a, b in zip(spoken, mind.choose(first, CLAIMS), mind.choose(second, CLAIMS)):
         k, sure = int(a.argmax()), 0.0
-        if k == int(b.argmax()):
+        if k == int(b.argmax()) and not about_the_rival(said):
             sure = float(min(a[k], b[k]))
         out.append((CLAIMS[k] if sure >= SURE else "unclear", round(sure, 3)))
     return out

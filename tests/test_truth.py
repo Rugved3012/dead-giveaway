@@ -15,3 +15,8 @@ def test_a_claim_counts_only_if_both_ways_of_asking_agree():
 
 def test_the_reader_never_sees_the_cards():
     for chat in claim_questions("Is it good?", "Very."): assert not any(w in str(chat) for w in ("chance", "spades", "%"))
+
+def test_talk_about_the_rivals_hand_is_not_a_claim():
+    from giveaway.truth import about_the_rival
+    for line in ("Your hand is good, but you ain't done yet.", "Your hand’s not good enough.", "No, your hand is bad.", "Your hand is weak, but I'm not worried."): assert about_the_rival(line)
+    for line in ("Your hand is good, but mine is better.", "I’ve got something you don’t.", "My hand is strong.", "You'd better fold.", "You got nothing, and I have the best hand."): assert not about_the_rival(line)
