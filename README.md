@@ -2,7 +2,7 @@
 
 **Play poker against an AI that lies to your face. The lie detector on the table reads its mind.**
 
-**[Spot ten bluffs in your browser →](https://dead-giveaway.vercel.app)** No download, works on a phone.
+**[Spot ten bluffs in your browser →](https://dead-giveaway-ai.vercel.app)** No download, works on a phone.
 
 Project 11/60 · Built by [Nikita Kaner](https://github.com/nikitaa679) and [Rugved Korhale](https://github.com/Rugved3012)
 
@@ -63,7 +63,7 @@ You need Windows, an NVIDIA card with 6 GB, Python 3.12, Node.js and about 10 GB
 
 After that nothing goes online. Cards, talk and mind reading all happen on your computer. Keys: **B** bluffing, **H** has it, **F** fold, **C** check or call, **R** raise, **Space** next hand.
 
-No NVIDIA card? ["Spot ten bluffs"](https://dead-giveaway.vercel.app) works in any browser. It uses recorded moments from matches the lie detector never saw, drawn at random and not picked by who was right.
+No NVIDIA card? ["Spot ten bluffs"](https://dead-giveaway-ai.vercel.app) works in any browser. It uses recorded moments from matches the lie detector never saw, drawn at random and not picked by who was right.
 
 ## Run the experiment yourself
 
