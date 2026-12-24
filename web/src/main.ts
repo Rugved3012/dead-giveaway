@@ -16,21 +16,26 @@ const stage = document.querySelector<HTMLElement>("#stage")!;
 const make = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = "", text = "") => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
 const sleep = (ms: number) => new Promise((ok) => setTimeout(ok, ms));
 
-const canvas = make("canvas", "room"), hud = make("div", "hud"), room = new Room(canvas), paper = new Paper(), closeup = new CloseUp(paper);
+const canvas = make("canvas", "room"), view = make("div", "view"), hud = make("div", "hud"), room = new Room(canvas), paper = new Paper(), closeup = new CloseUp(paper);
 canvas.setAttribute("aria-hidden", "true");
 const talk = make("div", "talk"), line = make("p", "line"), did = make("p", "did"), asked = make("p", "asked"), reads = make("div", "reads");
 talk.setAttribute("aria-live", "polite");
 talk.append(asked, line, did, reads);
 const moves = make("div", "moves"), score = make("table", "score"), news = make("div", "news"), tags = new Map<string, HTMLElement>(), mute = make("button", "plain mute");
 hud.append(score, talk, news, moves, mute);
-stage.append(canvas, hud, closeup.box);
+view.append(canvas);
+stage.append(view, hud, closeup.box);
 mute.onclick = () => { setQuiet(!quiet); mute.textContent = quiet ? "Sound on" : "Sound off"; };
 mute.textContent = quiet ? "Sound on" : "Sound off";
+
+/** On an upright screen the table fills the upper part, the words stand below it, and the far left of the table is out of sight. */
+let tall = false;
+const potSpot = () => (tall ? ([520, 720] as const) : SPOT.pot);
 
 /** A number next to a pile of chips. */
 function tag(key: string, text: string, [x, y]: readonly number[]) {
   let t = tags.get(key);
-  if (!t) { t = make("span", "tag"); tags.set(key, t); hud.append(t); }
+  if (!t) { t = make("span", "tag"); tags.set(key, t); view.append(t); }
   t.textContent = text;
   t.style.left = `${(x / shot.width) * 100}%`;
   t.style.top = `${(y / shot.height) * 100}%`;
@@ -128,15 +133,15 @@ function chips(v: View) {
   const over = v.phase === "over" || v.phase === "end", lying = v.pot - v.bets[0] - v.bets[1];
   if (over) for (const k of ["pot", "yourBet", "theirBet"]) room.pile(k, 0, [0, 0]);
   else {
-    room.pile("pot", lying, SPOT.pot, before && v.street !== before.street ? SPOT.yourBet : undefined);
+    room.pile("pot", lying, potSpot(), before && v.street !== before.street ? SPOT.yourBet : undefined);
     room.pile("yourBet", v.bets[0], SPOT.yourBet, SPOT.yourChips);
     room.pile("theirBet", v.bets[1], SPOT.theirBet, SPOT.theirChips);
   }
-  room.pile("yourChips", v.stacks[0], SPOT.yourChips, over && v.won?.[0] ? SPOT.pot : undefined);
-  room.pile("theirChips", v.stacks[1], SPOT.theirChips, over && v.won?.[1] ? SPOT.pot : undefined);
+  room.pile("yourChips", v.stacks[0], SPOT.yourChips, over && v.won?.[0] ? potSpot() : undefined);
+  room.pile("theirChips", v.stacks[1], SPOT.theirChips, over && v.won?.[1] ? potSpot() : undefined);
   tag("yours", `You ${v.stacks[0]}`, [SPOT.yourChips[0] - 2, SPOT.yourChips[1] + 62]);
   tag("theirs", `${v.name} ${v.stacks[1]}`, [SPOT.theirChips[0] + 112, SPOT.theirChips[1] + 6]);
-  tag("pot", !over && lying ? `Pot ${lying}` : "", [SPOT.pot[0], SPOT.pot[1] + 34]);
+  tag("pot", !over && lying ? `Pot ${lying}` : "", [potSpot()[0], potSpot()[1] + 34]);
   tag("yourBet", !over && v.bets[0] ? String(v.bets[0]) : "", [SPOT.yourBet[0] - 20, SPOT.yourBet[1] + 50]);
   tag("theirBet", !over && v.bets[1] ? String(v.bets[1]) : "", [SPOT.theirBet[0] - 84, SPOT.theirBet[1] - 8]);
 }
@@ -228,9 +233,9 @@ async function tenBluffs() {
     if (r.name !== sitting) { room.seat(r.name); sitting = r.name; await sleep(calm() ? 0 : 700); }
     room.theirs(true); room.board(r.board);
     r.board.forEach((_, n) => sound.card(n * 0.13));
-    room.pile("pot", r.pot, SPOT.pot);
-    tag("pot", `Pot ${r.pot}`, [SPOT.pot[0], SPOT.pot[1] + 34]);
-    tag("yours", `${i + 1} of ${rounds.length}`, [208, 800]);
+    room.pile("pot", r.pot, potSpot());
+    tag("pot", `Pot ${r.pot}`, [potSpot()[0], potSpot()[1] + 34]);
+    tag("yours", `${i + 1} of ${rounds.length}`, tall ? [520, 850] : [208, 800]);
     asked.textContent = `“${r.asked}”`;
     await sleep(calm() ? 0 : 900);
     did.textContent = deed(r.name, r, r.call);
@@ -252,7 +257,18 @@ async function tenBluffs() {
     });
   }
   clear();
-  news.replaceChildren(make("h2", "", ending(tally)), make("p", "", "Every line was made up by the AI on its own. Nobody told it when to lie, and the machine had never seen these ten hands."), button("Ten more", "Space", tenBluffs), button("Leave the table", "L", welcome));
+  news.replaceChildren(make("h2", "", ending(tally)), make("p", "", "Every line was made up by the AI on its own. Nobody told it when to lie, and the machine had never seen these ten hands."), button("Ten more", "Space", tenBluffs), button("Leave the table", "L", welcome), credit());
+}
+
+/** Who built this, with a way to find them. */
+function credit() {
+  const line = make("p", "credit", "Built by ");
+  [["Nikita Kaner", "https://github.com/nikitaa679"], ["Rugved Korhale", "https://github.com/Rugved3012"]].forEach(([who, where], i) => {
+    const a = make("a", "", who);
+    Object.assign(a, { href: where, target: "_blank", rel: "noopener" });
+    line.append(i ? " and " : "", a);
+  });
+  return line;
 }
 
 /** Before the match: an empty chair and four photographs on the table. */
@@ -276,7 +292,7 @@ function welcome() {
     photos.append(b);
   });
   foot.append(off, ten);
-  box.append(title, about, wait, photos, foot);
+  box.append(title, credit(), about, wait, photos, foot);
   hud.append(box);
   const look = async () => {
     if (!box.isConnected) return;
@@ -306,8 +322,12 @@ addEventListener("keydown", (e) => {
 });
 
 function fit() {
-  const w = Math.min(innerWidth, (innerHeight * shot.width) / shot.height);
+  tall = innerHeight > innerWidth * 1.05;
+  stage.classList.toggle("tall", tall);
+  const w = tall ? Math.max(innerWidth, (innerHeight * 0.48 * shot.width) / shot.height) : Math.min(innerWidth, (innerHeight * shot.width) / shot.height);
   stage.style.setProperty("--w", `${w}px`);
+  // How far the picture slides left: far enough to have the rival in the middle, or the pens of the machine.
+  for (const [name, middle] of [["--rival", 0.475], ["--pens", 0.8]] as const) stage.style.setProperty(name, `${tall ? Math.min(0, Math.max(innerWidth - w, innerWidth / 2 - w * middle)) : 0}px`);
   room.size(w, (w * shot.height) / shot.width);
 }
 addEventListener("resize", fit);

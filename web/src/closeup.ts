@@ -20,6 +20,8 @@ export class CloseUp {
     this.box.className = "closeup";
     this.box.hidden = true;
     this.box.setAttribute("aria-label", "The lie detector");
+    const desk = document.createElement("div");
+    desk.className = "desk";
     const sheet = document.createElement("div");
     sheet.className = "sheet";
     paper.canvas.setAttribute("aria-hidden", "true");
@@ -44,7 +46,11 @@ export class CloseUp {
     foot.append(this.verdict, this.go);
     // What each pen shows, on embossed label tape stuck beside it.
     const labels = [["Lying", "37%"], ["Likes its hand", "73%"]].map(([text, top]) => { const l = document.createElement("span"); l.className = "tape"; l.textContent = text; l.style.top = top; return l; });
-    this.box.append(sheet, svg, ...labels, foot);
+    // The makers' names, stuck on their machine.
+    const makers = document.createElement("span");
+    makers.className = "tape makers"; makers.textContent = "Nikita & Rugved";
+    desk.append(sheet, svg, ...labels, makers);
+    this.box.append(desk, foot);
   }
 
   /** Runs the paper for one sentence. Ends when the player goes back to the table. */

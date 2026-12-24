@@ -3,8 +3,9 @@
 body { background: #0d0705; color: var(--chart); font: 600 16px/1.35 "Sofia Sans Semi Condensed Variable", system-ui, sans-serif; overflow: hidden; }
 #stage { --w: 100vw; --u: calc(var(--w) / 1664); position: absolute; inset: 0; margin: auto; width: var(--w); aspect-ratio: 16 / 9; overflow: hidden; }
 #stage::after { content: ""; position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 calc(90 * var(--u)) calc(20 * var(--u)) #0d0705; }
-.room, .hud, .closeup { position: absolute; inset: 0; width: 100%; height: 100%; }
-.hud { font-size: max(12px, calc(19 * var(--u))); z-index: 1; }
+.room, .view, .hud, .closeup, .desk { position: absolute; inset: 0; width: 100%; height: 100%; }
+.view, .hud { font-size: max(12px, calc(19 * var(--u))); }
+.hud { z-index: 1; }
 button, input { font: inherit; color: inherit; }
 button { cursor: pointer; }
 [hidden] { display: none !important; }
@@ -45,6 +46,9 @@ kbd { font: 400 .74em var(--type); opacity: .62; }
 .welcome { position: absolute; inset: 0; display: grid; justify-items: center; align-content: end; gap: calc(12 * var(--u)); padding-bottom: 5.5%; text-align: center; background: linear-gradient(#0d070500 30%, #0d0705b0); }
 .welcome h1 { font: 700 calc(92 * var(--u))/1 var(--type); letter-spacing: -.045em; text-shadow: 0 3px 20px #000; }
 .welcome > p { max-width: 34em; font-size: 1.15em; text-shadow: 0 1px 5px #000; text-wrap: balance; }
+.credit { font-size: 1.05em; text-shadow: 0 1px 5px #000; }
+.credit a { color: inherit; font-weight: 700; text-underline-offset: .18em; text-decoration-thickness: 1px; }
+.credit a:hover { text-decoration-thickness: 2px; }
 .photos { display: flex; gap: calc(26 * var(--u)); margin: calc(14 * var(--u)) 0; }
 .photo { width: calc(214 * var(--u)); padding: calc(10 * var(--u)) calc(10 * var(--u)) calc(14 * var(--u)); display: grid; gap: .1em; border: 0; border-radius: 2px; background: #ece5d2; color: #221a12; transform: rotate(var(--turn)); box-shadow: 0 calc(10 * var(--u)) calc(26 * var(--u)) #000b; transition: transform .18s, filter .3s; }
 .photo img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; background: #2b1a12; }
@@ -57,15 +61,55 @@ kbd { font: 400 .74em var(--type); opacity: .62; }
 .wait { min-height: 1.4em; }
 .choices { display: flex; gap: 2em; align-items: center; }
 
-.closeup { z-index: 2; background: #1a110c url("/plates/closeup.webp") center / cover; font-size: max(13px, calc(21 * var(--u))); }
+.desk { background: #1a110c url("/plates/closeup.webp") center / cover; }
+.closeup { z-index: 2; font-size: max(13px, calc(21 * var(--u))); }
 .sheet { position: absolute; left: 0; top: 16.67%; width: 77.76%; height: 66.9%; mix-blend-mode: multiply; }
 .sheet canvas { width: 100%; height: 100%; display: block; }
 .closeup svg { position: absolute; inset: 0; width: 100%; height: 100%; filter: drop-shadow(-3px 9px 5px #0009); }
 .closeup polygon { fill: url(#steel); stroke: #2f2922; stroke-width: .8; }
 .tape { position: absolute; left: 79.6%; padding: .18em .6em .1em; background: #1c1b1d; color: #f3eddd; font: 700 .95em/1.2 var(--type); letter-spacing: .06em; border-radius: 1px; box-shadow: 0 1px 2px #0008, inset 0 1px 0 #fff2; text-shadow: 0 1px 0 #0009; transform: rotate(-.6deg); }
+.tape.makers { left: auto; right: 1.4%; top: 8.4%; background: #7c2119; transform: rotate(.5deg); }
 .foot { position: absolute; left: 4%; right: 4%; bottom: 1.2%; display: flex; align-items: center; gap: 1.6em; min-height: 3em; }
 .verdict { font: 700 1.5em/1.2 var(--type); text-shadow: 0 1px 6px #000; }
 .verdict.red { color: #f0877a; }
 
-@media (max-aspect-ratio: 1/1) { body::before { content: "Turn your screen sideways to see the whole table."; position: absolute; inset: 12% 8% auto; text-align: center; } }
+/* An upright phone: the table above, the words and big buttons below it. */
+#stage.tall { width: 100vw; height: 100dvh; aspect-ratio: auto; font-size: clamp(15px, 4.1vw, 21px); }
+#stage.tall::after { display: none; }
+.tall .view, .tall .desk { inset: 0 auto auto; width: var(--w); height: calc(var(--w) * 9 / 16); mask: linear-gradient(#000 88%, #0000); }
+.tall .view { left: var(--rival); font-size: max(12px, .85em); }
+.tall .desk { left: var(--pens); font-size: 13px; }
+.tall .hud, .tall .closeup { font-size: inherit; }
+.tall .talk, .tall .news { left: 5.5%; right: 5.5%; width: auto; top: calc(var(--w) * 9 / 16 + .4em); }
+.tall .line { font-size: 1.28em; }
+.tall .reads button, .tall .moves .row button { flex: 1; justify-content: center; padding-block: .8em .7em; }
+.tall .moves { left: 5.5%; right: 5.5%; bottom: 5em; width: auto; }
+.tall .news { display: flex; flex-wrap: wrap; }
+.tall .news > :not(button) { width: 100%; }
+.tall .news button { flex: 1; justify-content: center; padding-block: .8em .7em; }
+.tall .news q { white-space: normal; }
+.tall .score { left: 5.5%; right: 5.5%; top: auto; bottom: 1em; display: flex; justify-content: space-between; font-size: .86em; }
+.tall .score caption { display: none; }
+.tall .score tr { display: flex; flex-direction: column-reverse; }
+.tall .score th { padding: 0; opacity: .7; }
+.tall .score td { padding: 0; font: 700 1.2em/1.2 var(--type); }
+.tall .closeup { background: none; }
+.tall .foot { left: 5.5%; right: 5.5%; bottom: 1.4em; flex-direction: column; align-items: stretch; gap: .7em; background: #0d0705; }
+.tall .foot button { justify-content: center; padding-block: .8em .7em; }
+.tall .verdict { font-size: 1.28em; }
+.tall:has(.closeup:not([hidden])) .score, .tall:has(.closeup:not([hidden])) .view { visibility: hidden; }
+.tape { white-space: nowrap; }
+.tall .tape { font-size: min(13px, 2.7vw); }
+.tall .welcome { gap: .7em; padding: 0 5.5% 7%; background: linear-gradient(#0d070500 10%, #0d0705d0 42%, #0d0705 62%); }
+.tall .welcome h1 { font-size: min(11.9vw, 9vh); white-space: nowrap; }
+.tall .photos { width: 100%; justify-content: center; gap: 2.2%; margin: .4em 0; }
+.tall .photo { width: min(23.5%, 170px); padding: 1.4% 1.4% .1em; }
+.tall .photo strong { font-size: 1.1em; }
+.tall .photo small { display: none; }
+.tall .choices { width: 100%; flex-direction: column; gap: .9em; }
+.tall .choices .ticket { width: 100%; max-width: 24em; justify-content: center; padding-block: .8em .7em; }
+
+/* A phone lying on its side has no room for the words under the photographs. */
+@media (max-height: 480px) { #stage:not(.tall) .welcome { padding-bottom: 2.5%; } #stage:not(.tall) .photo small { display: none; } }
+@media (pointer: coarse) { kbd { display: none; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

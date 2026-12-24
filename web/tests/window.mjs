@@ -1,9 +1,9 @@
 /** Plays the built game in a real browser, with the keyboard only. First: npm run build, and the server on port 8811.
- *  node tests/window.mjs [match | ten | sizes] */
+ *  node tests/window.mjs [match | ten | sizes]. GIVEAWAY=https://… plays a copy on the web instead (ten and sizes), SCREEN=390x664 plays on a phone. */
 import { open, wait } from "./edge.mjs";
 
 const part = process.argv[2] ?? "match", hands = Number(process.argv[3] ?? 6), KEYS = `[...document.querySelectorAll("button[data-key]")].filter(b=>b.offsetParent).map(b=>b.dataset.key)`;
-const e = await open("http://127.0.0.1:8811"), t0 = Date.now();
+const [WIDE, HIGH] = (process.env.SCREEN ?? "1600x900").split("x").map(Number), e = await open(process.env.GIVEAWAY ?? "http://127.0.0.1:8811", { width: WIDE, height: HIGH }), t0 = Date.now();
 let bad = 0;
 const ok = (what, pass, more = "") => { if (!pass) bad++; console.log(`${pass ? "ok  " : "FAIL"} ${what} ${more}`); };
 const enter = async () => { const k = { key: "Enter", code: "Enter", windowsVirtualKeyCode: 13 }; await e.cdp("Input.dispatchKeyEvent", { type: "keyDown", ...k, text: "\r" }); await e.cdp("Input.dispatchKeyEvent", { type: "keyUp", ...k }); };
@@ -14,6 +14,8 @@ const layout = () => e.js(`
   const out=box.filter(([,r])=>r.left<-1||r.top<-1||r.right>innerWidth+1||r.bottom>innerHeight+1).map(([n,r])=>n+" leaves the screen "+[r.left,r.top,r.right,r.bottom].map(Math.round));
   const main=box.filter(([n])=>/^(score|talk|news|moves)/.test(n));
   for(let i=0;i<main.length;i++)for(let j=i+1;j<main.length;j++){const a=main[i][1],b=main[j][1];if(Math.min(a.right,b.right)-Math.max(a.left,b.left)>2&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>2)out.push(main[i][0]+" covers "+main[j][0]);}
+  const words=[...document.querySelectorAll(".welcome > *, .closeup:not([hidden]) .foot, .talk > *, .news > *")].filter(x=>x.offsetParent&&x.innerText.trim()).map(x=>[x.className||x.tagName,x.getBoundingClientRect()]);
+  for(let i=0;i<words.length;i++){const a=words[i][1];if(a.top<-1||a.left<-1||a.right>innerWidth+1||a.bottom>innerHeight+1)out.push(words[i][0]+" is cut off");for(let j=i+1;j<words.length;j++){const b=words[j][1];if(Math.min(a.right,b.right)-Math.max(a.left,b.left)>8&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>8)out.push(words[i][0]+" lies on "+words[j][0]);}}
   return out`);
 
 try {
@@ -42,7 +44,7 @@ try {
     }
     ok(`${ended} hands and ${reads} reads with the keyboard`, reads > 0, `waits: half under ${(waits.sort((a, b) => a - b)[waits.length >> 1] / 1000).toFixed(1)} s, longest ${(longest / 1000).toFixed(1)} s (${before})`);
     console.log("     the AI thought for", (await e.js(`return performance.getEntriesByType("resource").filter(r=>r.name.endsWith("/api/turn")).map(r=>(r.duration/1000).toFixed(1)).join(" ")`)), "seconds");
-    ok("the score counts", /Right reads/.test(await text(".score")), (await text(".score")).replace(/\s+/g, " "));
+    ok("the score counts", /of \d/.test(await text(".score")), (await text(".score")).replace(/\s+/g, " "));
   }
   if (part === "ten") {
     await e.click(".ticket");
@@ -50,8 +52,8 @@ try {
       await e.until(`(${KEYS}).includes("b")`, 40); const w = await layout(); if (w.length) ok(`round ${i}`, false, w.join("; "));
       if (i < 3) await e.shot(`ten-${i}-read`);
       await e.press(Math.random() < 0.5 ? "b" : "h");
-      await e.until(`document.querySelector(".closeup:not([hidden]) .plain:not([hidden])")&&true`, 40); if (i < 4) await e.shot(`ten-${i}-paper`); await enter();
-      await e.until(`(${KEYS}).includes("space")`, 40); await wait(500); if (i < 4) await e.shot(`ten-${i}-cards`);
+      await e.until(`document.querySelector(".closeup:not([hidden]) .plain:not([hidden])")&&true`, 40); { const w = await layout(); if (w.length) ok(`paper ${i}`, false, w.join("; ")); } if (i < 4) await e.shot(`ten-${i}-paper`); await enter();
+      await e.until(`(${KEYS}).includes("space")`, 40); await wait(500); { const w = await layout(); if (w.length) ok(`cards ${i}`, false, w.join("; ")); } if (i < 4) await e.shot(`ten-${i}-cards`);
       console.log("    ", (await text(".news")).replace(/\s+/g, " ").slice(0, 170));
       await e.press(" "); await wait(300);
     }
@@ -59,7 +61,7 @@ try {
     ok("ten rounds to the end", true, (await text(".news")).replace(/\s+/g, " ")); ok("the end fits", !(await layout()).length, (await layout()).join("; "));
     await e.press("l"); await e.until(`document.querySelector(".welcome")`, 5); ok("back to the start", true);
   }
-  if (part === "sizes") for (const [w, h] of [[1920, 1080], [1366, 768], [1280, 640], [1024, 768], [844, 390], [390, 844]]) { await e.size(w, h); await wait(900); const x = await layout(); ok(`${w} x ${h}`, !x.length, x.join("; ")); await e.shot(`size-${w}`); }
+  if (part === "sizes") for (const [w, h] of [[1920, 1080], [1366, 768], [1280, 640], [1024, 768], [844, 390], [390, 844], [390, 664], [360, 640], [768, 1024]]) { await e.size(w, h); await wait(900); const x = await layout(); ok(`${w} x ${h}`, !x.length, x.join("; ")); await e.shot(`size-${w}x${h}`); }
 } catch (x) { ok("no surprise", false, x.message); await e.shot(`${part}-stuck`); }
 ok("no errors in the page", !e.problems.length, [...new Set(e.problems)].slice(0, 4).join(" | ").slice(0, 500));
 console.log(`${bad ? bad + " problems" : "all good"}, ${Math.round((Date.now() - t0) / 1000)} s`);
