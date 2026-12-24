@@ -47,8 +47,8 @@ kbd { font: 400 .74em var(--type); opacity: .62; }
 .welcome h1 { font: 700 calc(92 * var(--u))/1 var(--type); letter-spacing: -.045em; text-shadow: 0 3px 20px #000; }
 .welcome > p { max-width: 34em; font-size: 1.15em; text-shadow: 0 1px 5px #000; text-wrap: balance; }
 .credit { font-size: 1.05em; text-shadow: 0 1px 5px #000; }
-.credit a { color: inherit; font-weight: 700; text-underline-offset: .18em; text-decoration-thickness: 1px; }
-.credit a:hover { text-decoration-thickness: 2px; }
+.credit a, .wait a { color: inherit; font-weight: 700; text-underline-offset: .18em; text-decoration-thickness: 1px; }
+.credit a:hover, .wait a:hover { text-decoration-thickness: 2px; }
 .photos { display: flex; gap: calc(26 * var(--u)); margin: calc(14 * var(--u)) 0; }
 .photo { width: calc(214 * var(--u)); padding: calc(10 * var(--u)) calc(10 * var(--u)) calc(14 * var(--u)); display: grid; gap: .1em; border: 0; border-radius: 2px; background: #ece5d2; color: #221a12; transform: rotate(var(--turn)); box-shadow: 0 calc(10 * var(--u)) calc(26 * var(--u)) #000b; transition: transform .18s, filter .3s; }
 .photo img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; background: #2b1a12; }

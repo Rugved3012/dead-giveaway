@@ -304,7 +304,9 @@ function welcome() {
       if (s.ready) return;
     } catch {
       // Online there is no AI behind the page, only the recorded rounds.
-      wait.textContent = "A full match needs the AI on your own computer. Here you can spot ten of its bluffs.";
+      const code = make("a", "", "the AI on your own computer");
+      Object.assign(code, { href: "https://github.com/Rugved3012/dead-giveaway", target: "_blank", rel: "noopener" });
+      wait.replaceChildren("A full match needs ", code, ". Here you can spot ten of its bluffs.");
       off.hidden = true;
       ten.textContent = "Spot ten bluffs";
       photos.querySelectorAll("button").forEach((b) => { b.disabled = false; b.onclick = ten.onclick; });
